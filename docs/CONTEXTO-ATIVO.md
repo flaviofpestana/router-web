@@ -1,0 +1,43 @@
+# Router Web — contexto ativo
+
+## Estado do sistema
+
+- Serviço local em `127.0.0.1:17844`, `/health` HTTP 200. Catálogo com 24 IDs, incluindo `auto`.
+- Auditoria de 03/12/2026: typecheck OK, 248/248 testes; bridge standalone Windows/Linux com 4/4 checksums por alvo.
+- Estados abaixo representam a última evidência documentada. A disponibilidade Web depende da sessão do Chrome dedicado.
+
+## Provedores
+
+| ID | Rota/tipo | Probe ou inferência | Exec |
+| --- | --- | --- | --- |
+| `auto` (+ variantes) | Roteamento local | Catálogo ativo | Depende da rota |
+| `chatgpt-web` (+ variantes) | Bridge Web | Inferência verificada | Homologado |
+| `claude-web` | Web | Inferência verificada | Homologado; multi-node validado |
+| `gemini-web` | Web | Inferência verificada | Homologado |
+| `qwen-web` | Web | Inferência verificada | Homologado; popup de idade pendente |
+| `deepseek-web` | Web | Inferência verificada | Homologado |
+| `kimi-web` | Web | Probe OK na última revalidação | Homologado |
+| `zai-web` | Web | Inferência verificada | Homologado |
+| `mimo-web` | Web | Inferência verificada | Homologado |
+| `perplexity-web` | Web | Inferência verificada | Homologado |
+| `grok-web` | Web | Inferência verificada | Homologado |
+| `meta-web` | Web | Inferência verificada | Homologado |
+| `llama-cpp` | Local | Texto | Rota sem ferramentas |
+| `amazonia-web` | Web | Probe 200; inferência 200 exata | Sem ensaio multi-node |
+| `maritaca-web` | Web | Probe 200; inferência 200 exata | Sem ensaio multi-node |
+| `poe-web` | Web | Probe 200; inferência 200 exata | Sem ensaio multi-node |
+| `copilot-web` | Web | Probe 200; inferência 200 exata | Sem ensaio multi-node |
+| `mistral-web` | Web | Probe 200; inferência 200 exata | Sem ensaio multi-node |
+
+## Regras operacionais
+
+- Fixar loopback e porta 17844. Preservar `auto` e compactação `safeguard` do OpenClaw.
+- `PC-CASA`: Windows/PowerShell. `PC-ATENDIMENTO`: WSL2/bash.
+- Usar sessão autenticada existente. Parar diante de login ou CAPTCHA.
+- Omitir prompts, respostas privadas, credenciais, URLs de sessão e caminhos de perfil. Sem push automático.
+
+## Pendências imediatas
+
+- Validar visualmente o popup de idade do Qwen após inatividade.
+- Validar `/compact` em sessão de teste. O sumarizador `router-web/gemini-web` passou em ensaio sintético.
+- Definir o repositório GitHub privado, autorizar o primeiro push e confirmar o CI. A árvore local de release inclui a licença MIT e passou no Gitleaks.

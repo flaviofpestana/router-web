@@ -1,0 +1,22 @@
+:root {
+  --bg: #faf9f6;
+  --surface: #ffffff;
+  --text: #24211e;
+  --text-muted: #59534c;
+  --border: #d8d2ca;
+  --border-input: #80766b;
+  --accent: #9a3412;
+  --on-accent: #ffffff;
+  --danger: #b42318;
+  --success: #17613b;
+  --warning: #805400;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --font-sans: system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+}

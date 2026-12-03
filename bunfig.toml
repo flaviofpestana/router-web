@@ -1,0 +1,4 @@
+[test]
+# The project owns tests only under ./tests. Reference repositories remain in
+# work/ for study and regression comparison, but must not become this suite.
+root = "tests"

@@ -1,0 +1,69 @@
+# Auditoria de readiness para GitHub — 02/12/2026
+
+## Estado desta auditoria — 03/12/2026
+
+Auditoria de 03/12/2026: 24 IDs no catálogo, incluindo Copilot e Mistral, e 17 entradas no diagnóstico (16 Web e llama.cpp). Typecheck aprovado, 248/248 testes e 4/4 checksums por alvo. A bateria registrou 11/11 execuções Windows no PC-CASA, com validação separada de dois turnos entre PC-CASA e PC-ATENDIMENTO. Amazônia IA, Maritaca, Poe, Copilot e Mistral passaram em inferência curta. O OpenClaw mantém `safeguard` com `router-web/gemini-web`; há evidência de resumo sintético, e um `/compact` real segue pendente.
+
+- Loopback confirmado na porta `17844`. `/health`, `/health/providers`, `/health/logs` e `/v1/models` em HTTP 200.
+- Gitleaks 8.30.1 com zero alertas no histórico, na árvore de release e nos pacotes Windows/Linux. O Git ignora `.bun-cache/` e os dois scripts de homologação específicos desta instalação.
+- O snapshot local de release inclui a licença MIT raiz. A conferência da árvore não encontrou paths de credenciais, perfis, sessões, logs ou bancos. `.env.example` é o template. O destino remoto ainda precisa ser definido.
+- Auditoria de licenças com 107 dependências, zero licenças ausentes e zero identificadores não suportados. Dois pacotes da bridge preservam notices e licenças.
+- O CI está configurado e ainda precisa executar no GitHub. Se o destino pertencer a uma organização, o job atual precisa da licença da action. Consulte o [upstream do Gitleaks Action](https://github.com/gitleaks/gitleaks-action#environment-variables).
+
+## Próximas ações
+
+1. Definir o destino GitHub privado e autorizar o primeiro push. Confirmar Gitleaks, build e checksums no CI remoto.
+2. Validar visualmente o popup de idade do Qwen após inatividade. Validar um `/compact` real em uma sessão de teste quando houver janela autorizada para inferência.
+3. Para publicação e suporte, definir retenção dos logs e documentos de release. Homologar em versões concretas os clientes que serão anunciados como suportados. Expandir a matriz multi-node dos cinco provedores novos somente se essa capacidade entrar no escopo de suporte.
+
+## Registro histórico de 02/12/2026
+
+## Escopo verificado
+
+- Código TypeScript, testes isolados, licença MIT e CI.
+- Contrato de observabilidade sanitizada, painel local e diagnóstico de
+  provedores.
+- Empacotamento standalone Windows/Linux e arquivos rastreáveis.
+
+## Estado confirmado
+
+| Área | Situação |
+| --- | --- |
+| Licença | MIT, copyright 2026 Flávio Ferreira Pestana. |
+| CI | Workflow de push/PR com histórico Gitleaks, Bun, testes, pacote e checksums. |
+| Privacidade | Logs JSONL permitem somente timestamp, requestId, modelo, provedor, fallback, nomes/status de ferramentas, HTTP e latência; o buffer em memória mantém no máximo 50 eventos. |
+| Rede | Router e UI permanecem em loopback. |
+| Catálogo | 12 provedores Web e llama.cpp são listados no diagnóstico; listagem não é prova de sessão autenticada ou resposta ao vivo. |
+
+## Probes controlados de 02/12/2026
+
+Os probes não enviam prompt: somente verificam a ponte/aba já existente e o
+compositor. Claude, Gemini, Qwen, DeepSeek, Kimi, Z.ai, MiMo, Perplexity, Groq
+e Meta responderam `ok`. Grok, llama.cpp e a ponte standalone do ChatGPT
+responderam `unavailable`. O diagnóstico do ChatGPT foi corrigido para consultar
+a ponte, não CDP; o estado indisponível restante é operacional, não ausência de
+aba. Cada resposta trouxe `x-request-id`. Isto confirma disponibilidade de
+preparo, não uma resposta de inferência para cada provedor.
+
+## Gates antes de publicação pública
+
+1. Executar o workflow CI em um repositório remoto e confirmar Gitleaks,
+   artefatos e checksums no runner do GitHub.
+2. Fazer ensaio humano por provedor para confirmar login inicial e CAPTCHA. O
+   Router pode reutilizar SSO salvo, aceitar termos/cookies e confirmar o popup
+   conhecido de idade do Qwen, sem tentar evadir controles anti-bot.
+3. Validar cada integração planejada na versão concreta do cliente, começando
+   por Claude Code, Qwen Code e qualquer configuração suportada do Codex.
+4. Revisar o modelo de ameaça de logs persistidos e definir retenção/limpeza
+   apropriada para a instalação de produção.
+5. Criar release notes, política de suporte e instruções de contribuição antes
+   de remover `private: true` ou publicar o repositório.
+
+## Não alegado por esta auditoria
+
+- Não houve push, criação de repositório público ou execução do CI remoto.
+- Não houve tentativa de resolver CAPTCHA ou limites de terceiros. Termos,
+  cookies, sessão SSO já salva e confirmação conhecida de idade fazem parte do
+  fluxo autorizado do Chrome dedicado.
+- Nenhum conteúdo privado de conversa, cookie, token, resposta ou URL de aba
+  foi colocado nos documentos de release.

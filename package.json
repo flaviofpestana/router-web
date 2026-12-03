@@ -1,0 +1,37 @@
+{
+  "name": "router-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local router for authenticated Web AI providers, OpenAI-compatible APIs and Ollama.",
+  "license": "MIT",
+  "packageManager": "bun@1.4.2",
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "context:sync": "bun run scripts/sync-context.ts",
+    "build": "bun build src/service/server.ts --target bun --packages external --outdir dist",
+    "build:bridge": "bun build scripts/standalone-web.ts --target bun --packages external --outfile dist/standalone-web.js",
+    "package:standalone": "bun run scripts/package-standalone.ts",
+    "license:audit": "bun run scripts/audit-licenses.ts",
+    "bridge:check": "bun run scripts/standalone-web.ts --check",
+    "start": "bun run src/service/server.ts",
+    "postinstall": "bun run scripts/apply-playwright-cdp-patch.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.9.2"
+  },
+  "dependencies": {
+    "playwright-core": "^1.63.0",
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "chromium-bidi": "12.1.0",
+    "fflate": "^0.8.2",
+    "tiktoken": "1.0.22",
+    "turndown": "7.2.0",
+    "turndown-plugin-gfm": "1.0.2",
+    "zod": "4.4.3"
+  }
+}

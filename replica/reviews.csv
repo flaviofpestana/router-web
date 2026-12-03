@@ -1,0 +1,3 @@
+source,url,date,rating,text
+github,https://github.com/miuuyy/codex-chatgpt-web/issues/595,2026-09-20,,"Sometimes, the first command works, but the next one fails saying the token is invalid, expired, or revoked."
+github,https://github.com/browser-use/browser-use/issues/2955,2025-09-04,,"CDP (Chrome DevTools Protocol) session loss error occurs when performing multi-tab operations with Browser Use."

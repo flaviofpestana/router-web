@@ -1,0 +1,7 @@
+{
+  "name": "Router Web",
+  "avoid": ["Token Free", "Zero Token"],
+  "domains": [],
+  "colors": [],
+  "scope": "public copy; legacy identifiers require a compatibility migration, not blind replacement"
+}
