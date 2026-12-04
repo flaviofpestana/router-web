@@ -186,6 +186,8 @@ async function acceptCommonAgreementCheckbox(page: Page): Promise<void> {
   }
 }
 
+const HUMAN_VERIFICATION_WIDGET = 'iframe[src*="captcha" i], [data-sitekey], input[name*="captcha" i]';
+
 function containsHumanVerification(text: string): boolean {
   return /\bcaptcha\b/i.test(text)
     || /verify (?:that )?you(?:'re| are) human/i.test(text)
@@ -266,6 +268,7 @@ const extraSiteSelectors: Record<string, Pick<ConfigurableWebSite,
     submitSelectors: ['button[aria-label="Enviar" i]', 'button[aria-label="Send" i]'],
     submitWaitMs: 5_000,
     responseSelectors: ['[data-testid="markdown-reply"][data-message-type="Chat"]'],
+    userTurnSelectors: ['[data-testid="chatQuestion"]'],
   },
   "mistral-web": {
     accountSelector: 'aside button[data-menu-trigger][aria-label$=" da conta" i], aside button[data-menu-trigger][aria-label*="account menu" i]',
@@ -636,7 +639,7 @@ export class ConfigurableWebAdapter implements ProviderAdapter {
       if (!existing) await prepareCommonPage(page);
       await this.site.preparePage?.(page);
       let preflightBody = await page.locator("body").innerText().catch(() => "");
-      if (containsHumanVerification(preflightBody)) {
+      if (await this.hasBrowserVerification(page, preflightBody)) {
         throw new ProviderFailure(`${this.id} requires human verification in the browser before Router Web can continue`, false, false, {
           reason: "human_verification_required",
           url: page.url(),
@@ -724,7 +727,7 @@ export class ConfigurableWebAdapter implements ProviderAdapter {
         let current = isFreshBrowserResponse(baseline, snapshot) ? snapshot.text : "";
         if (!current) {
           const body = await page.locator("body").innerText().catch(() => "");
-          if (containsHumanVerification(body)) {
+          if (await this.hasBrowserVerification(page, body)) {
             throw new ProviderFailure(`${this.id} requires human verification in the browser before Router Web can continue`, false, false, {
               reason: "human_verification_required",
               url: page.url(),
@@ -877,10 +880,36 @@ export class ConfigurableWebAdapter implements ProviderAdapter {
     return this.page;
   }
 
+  private async hasBrowserVerification(page: Page, body: string): Promise<boolean> {
+    if (!this.site.existingTabOnly) return containsHumanVerification(body);
+    if (await page.locator(HUMAN_VERIFICATION_WIDGET).filter({ visible: true }).count()) return true;
+    if (!containsHumanVerification(body)) return false;
+    const excluded = [
+      ...(this.site.userTurnSelectors ?? []),
+      ...(this.site.responseSelectors ?? []),
+      "textarea", "[contenteditable=\"true\"]", "script", "style",
+    ];
+    // An attached note can mention CAPTCHA in the transcript. Inspect the
+    // surrounding interface without interpreting chat messages as UI controls.
+    const interfaceText = await page.locator("body").evaluate((element, selectors) => {
+      const skip = selectors.join(", ");
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      const parts: string[] = [];
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const parent = node.parentElement;
+        if (!parent || parent.closest(skip) || !parent.getClientRects().length) continue;
+        if (getComputedStyle(parent).visibility !== "visible") continue;
+        parts.push(node.textContent ?? "");
+      }
+      return parts.join(" ");
+    }, excluded).catch(() => body);
+    return containsHumanVerification(interfaceText);
+  }
+
   private async existingTabHealth(page: Page): Promise<ProviderHealth> {
     if (!matchesWebTarget(page.url(), this.site)) return { available: false, unavailableReason: "cdp_tab_missing" };
     const visible = (selector: string) => page.locator(selector).filter({ visible: true }).count();
-    if (await visible('iframe[src*="captcha" i], [data-sitekey], input[name*="captcha" i]')) {
+    if (await visible(HUMAN_VERIFICATION_WIDGET)) {
       return { available: false, unavailableReason: "captcha_required" };
     }
     if (/\/(?:login|signin|sign-in|auth)(?:\/|$)/i.test(new URL(page.url()).pathname)

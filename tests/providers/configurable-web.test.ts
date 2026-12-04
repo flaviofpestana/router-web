@@ -4,6 +4,30 @@ import { ConfigurableWebAdapter, isQwenAgePrompt, ROUTER_WEB_SITES } from "../..
 
 const byId = (id: string) => ROUTER_WEB_SITES.find((site) => site.id === id)!;
 
+test("Amazônia ignores verification words inside the user's note and still blocks a browser challenge", async () => {
+  const adapter = new ConfigurableWebAdapter(byId("amazonia-web"), { cdpUrl: "http://127.0.0.1:9223" });
+  let challengeWidget = false;
+  let interfaceText = "";
+  const page = {
+    locator: (selector: string) => ({
+      filter: () => ({ count: async () => Number(challengeWidget && selector.includes("iframe")) }),
+      evaluate: async (_inspect: unknown, excluded: string[]) => {
+        expect(excluded).toContain("main div.self-end > div.prose");
+        return interfaceText;
+      },
+    }),
+  } as unknown as Page;
+  const inspect = adapter as unknown as {
+    hasBrowserVerification(page: Page, body: string): Promise<boolean>;
+  };
+  expect(await inspect.hasBrowserVerification(page, "Pare diante de CAPTCHA.")).toBe(false);
+  interfaceText = "Verify that you are human";
+  expect(await inspect.hasBrowserVerification(page, "Verify that you are human")).toBe(true);
+  interfaceText = "";
+  challengeWidget = true;
+  expect(await inspect.hasBrowserVerification(page, "")).toBe(true);
+});
+
 test("Maritaca reads the completed answer outside its activity and action rows", () => {
   const site = byId("maritaca-web");
   expect(site.responseSelectors?.[0]).toBe('.paced-stream:has(+ [data-testid="assistant-actions"])');
@@ -29,6 +53,7 @@ test("Copilot recognizes the same account control in its compact sidebar", () =>
 test("Copilot reads its markdown reply rather than the conversation shell", () => {
   expect(byId("copilot-web").responseSelectors?.[0])
     .toBe('[data-testid="markdown-reply"][data-message-type="Chat"]');
+  expect(byId("copilot-web").userTurnSelectors?.[0]).toBe('[data-testid="chatQuestion"]');
 });
 
 test("Copilot waits for the composer to enable Send and clicks once", async () => {

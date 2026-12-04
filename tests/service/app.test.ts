@@ -714,6 +714,14 @@ test("stream=true returns Responses SSE with typed completion event", async () =
 });
 
 
+test("markdown attachments are context for tool routing and explicit commands still count", () => {
+  const attachment = "```markdown\n# Nota operacional\n- Windows/PowerShell e Linux/bash.\n- Para checar o nó, execute hostname.\n```";
+  const input = (request: string) => [{ role: "user", content: attachment + "\n\n" + request }];
+  expect(requestNeedsTools({}, input("Qual é a porta citada na nota?"), {})).toBe(false);
+  expect(requestNeedsTools({}, input("Execute hostname no PC-CASA."), {})).toBe(true);
+  expect(requestNeedsTools({ tool_choice: "required" }, input("Qual é a porta citada na nota?"), {})).toBe(true);
+});
+
 test("detects an executable user request when OpenClaw supplies tools in auto mode", () => {
   expect(requestNeedsTools(
     { tools: [{ type: "function", name: "read" }], tool_choice: "auto" },

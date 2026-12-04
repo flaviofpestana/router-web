@@ -501,3 +501,289 @@ Os quatro resultados vieram do navegador na rota solicitada. Maritaca e Poe exig
 ## Auditoria consolidada — 03/12/2026
 
 Auditoria de 03/12/2026: 24 IDs no catálogo, incluindo Copilot e Mistral, e 17 entradas no diagnóstico (16 Web e llama.cpp). Typecheck aprovado, 248/248 testes e 4/4 checksums por alvo. A bateria registrou 11/11 execuções Windows no PC-CASA, com validação separada de dois turnos entre PC-CASA e PC-ATENDIMENTO. Amazônia IA, Maritaca, Poe, Copilot e Mistral passaram em inferência curta. O OpenClaw mantém `safeguard` com `router-web/gemini-web`; há evidência de resumo sintético, e um `/compact` real segue pendente.
+
+## Bateria com nota Markdown e seis turnos — 04/12/2026
+
+Os 24 IDs foram inventariados. 22/24 emitiram `subagents` conforme o schema e dois planos de `exec` válidos com `host=node`, nó e comando exatos. `llama-cpp` é rota de texto. Qwen teve probe 409 nas duas rodadas. 17/24 passaram nos seis turnos e 23/24 chegaram a iniciar a sessão.
+
+A execução física foi checada separadamente pelo Téo/OpenClaw. PC-CASA, Windows, confirmou `hostname` em 129.764 ms. PC-ATENDIMENTO, Linux/WSL2, confirmou `uname -a` em 104.142 ms. Cada ensaio teve uma chamada `exec`, zero falhas e saída curta. A rota direta do Gateway retornou HTTP 404 para `exec`. Os planos por ID e as duas execuções físicas não equivalem a recibos físicos por provedor.
+
+O cadastro do provedor `router-web` no OpenClaw ainda mantém Groq e não lista Amazônia IA, Maritaca, Poe, Copilot e Mistral. Os ensaios por ID usaram a API do Router em loopback. O `safeguard` permanece configurado. Os seis turnos verificam continuidade e recuperação de uma nota curta, sem forçar compactação ou saturar a janela.
+
+Dois defeitos tiveram teste falhando antes do ajuste. A verificação de CAPTCHA considerava texto de conversa na Amazônia IA, Poe, Copilot e Mistral. Nos adaptadores de aba existente, a inspeção agora separa mensagens e interface, mantendo a detecção do widget e do desafio visível. A classificação de ferramentas exclui blocos `markdown` e `md` das heurísticas de intenção, mantendo a nota na entrada do modelo e comandos explícitos sujeitos às regras existentes.
+
+Após a correção, o MiMo divergiu no total do catálogo (T2), e a Amazônia IA divergiu no marcador (T6), ambos HTTP 200. Mistral T6 e Z.ai T1 expiraram no cliente e tiveram HTTP 500 no servidor, após 304.532 e 329.652 ms. Não houve evidência de estouro de contexto nesses dois casos. Kimi exigiu autenticação, e DeepSeek apresentou widget de verificação. O reteste do Gemini passou após a espera inicial no T4 ser interrompida para recarga.
+
+Validação com 250/250 testes em 30 arquivos, typecheck aprovado e pacotes standalone Windows x64 e Linux x64 com 4/4 checksums por alvo.
+
+### Matriz por ID
+
+| ID | subagents | Plano PC-CASA | Plano PC-ATENDIMENTO | Nota T1 | Turnos válidos / feitos | Resultado |
+| --- | --- | --- | --- | --- | --- | --- |
+| `auto` | OK | OK | OK | OK | 6/6 | Passou |
+| `auto-low` | OK | OK | OK | OK | 6/6 | Passou |
+| `auto-medium` | OK | OK | OK | OK | 6/6 | Passou |
+| `auto-high` | OK | OK | OK | OK | 6/6 | Passou |
+| `chatgpt-web` | OK | OK | OK | OK | 6/6 | Passou |
+| `chatgpt-web-low` | OK | OK | OK | OK | 6/6 | Passou |
+| `chatgpt-web-medium` | OK | OK | OK | OK | 6/6 | Passou |
+| `chatgpt-web-high` | OK | OK | OK | OK | 6/6 | Passou |
+| `claude-web` | OK | OK | OK | OK | 6/6 | Passou |
+| `gemini-web` | OK | OK | OK | OK | 6/6 | Passou |
+| `qwen-web` | — | — | — | — | — | Não iniciado · probe 409 |
+| `deepseek-web` | OK | OK | OK | Falha | 0/1 | T1 · verificação |
+| `kimi-web` | OK | OK | OK | Falha | 0/1 | T1 · autenticação |
+| `zai-web` | OK | OK | OK | Falha | 0/1 | T1 · timeout |
+| `mimo-web` | OK | OK | OK | OK | 5/6 | T2 · resposta divergente |
+| `perplexity-web` | OK | OK | OK | OK | 6/6 | Passou |
+| `grok-web` | OK | OK | OK | OK | 6/6 | Passou |
+| `meta-web` | OK | OK | OK | OK | 6/6 | Passou |
+| `llama-cpp` | N/A | N/A | N/A | OK | 6/6 | Passou |
+| `amazonia-web` | OK | OK | OK | OK | 5/6 | T6 · resposta divergente |
+| `maritaca-web` | OK | OK | OK | OK | 6/6 | Passou |
+| `poe-web` | OK | OK | OK | OK | 6/6 | Passou |
+| `copilot-web` | OK | OK | OK | OK | 6/6 | Passou |
+| `mistral-web` | OK | OK | OK | OK | 5/6 | T6 · timeout |
+
+### Recibos sanitizados por chamada
+
+O prazo do cliente por chamada foi de 325 s, sujeito ao transporte. Cada ID usou uma nova sessão lógica do Router, com o mesmo identificador e encadeamento dos IDs de resposta nos seis turnos. O primeiro turno incluiu o Markdown e um marcador sintético recuperado no último. Nas variantes automáticas, a rota observada foi ChatGPT Web.
+
+| Rodada | ID solicitado | Etapa | HTTP cliente | HTTP servidor se diferente | Resultado | Provedor final | `requestId` | Latência cliente (ms) | Latência servidor se diferente (ms) |
+| --- | --- | --- | --- | --- | --- | --- | --- | ---: | ---: |
+| inicial | `llama-cpp` | T1 | 400 | — | ROUTER_SELECTED_ROUTE_INCOMPATIBLE | — | `caa028fa-e8ed-4e9f-adf9-c8ba15e27f52` | 10 | — |
+| inicial | `amazonia-web` | subagents | 200 | — | OK | amazonia-web | `5738e7ea-8c53-43a1-8f58-6b7279bbb295` | 9233 | — |
+| inicial | `amazonia-web` | pcCasa | 200 | — | OK | amazonia-web | `be70e232-7175-437b-9baa-a16de54a5714` | 3259 | — |
+| inicial | `amazonia-web` | pcAtendimento | 200 | — | OK | amazonia-web | `2846182e-6e5f-4320-b1a1-3bd399cbf971` | 3840 | — |
+| inicial | `amazonia-web` | T1 | 200 | — | OK | amazonia-web | `5b177ca0-d6f8-402b-b1d8-1e2e4b7b5c1a` | 7339 | — |
+| inicial | `amazonia-web` | T2 | 500 | — | captcha_required | — | `95f342a6-f66b-4933-b83d-63960dcf2461` | 3367 | — |
+| inicial | `poe-web` | subagents | 200 | — | OK | poe-web | `bbe5e405-fdc1-4dd3-ace8-8bbdabec421e` | 4526 | — |
+| inicial | `poe-web` | pcCasa | 200 | — | OK | poe-web | `09e4848d-96cc-4e90-9c98-a18fadc102a7` | 3838 | — |
+| inicial | `poe-web` | pcAtendimento | 200 | — | OK | poe-web | `a276a782-7cb8-49ff-82d2-957ca3460263` | 4667 | — |
+| inicial | `poe-web` | T1 | 500 | — | captcha_required | — | `9e23087a-71dd-4ece-ae66-8964f41f4b23` | 9269 | — |
+| inicial | `copilot-web` | subagents | 500 | — | tab_or_cdp | — | `6e4e35c2-efdd-457c-8b76-32a2252ad0c5` | 3549 | — |
+| inicial | `copilot-web` | pcCasa | 200 | — | OK | copilot-web | `b2f1c990-6b4f-4ba6-8170-c4d9b3ace542` | 3627 | — |
+| inicial | `copilot-web` | pcAtendimento | 200 | — | OK | copilot-web | `4bd26d52-4d24-420e-a6d1-10da23c89ce8` | 4054 | — |
+| inicial | `copilot-web` | T1 | 200 | — | OK | copilot-web | `e56caf1f-5fc8-4ed3-8543-d973e848ef31` | 11628 | — |
+| inicial | `copilot-web` | T2 | 500 | — | captcha_required | — | `300aa61a-9791-4747-bf4e-249dbcca8417` | 3451 | — |
+| inicial | `mistral-web` | subagents | 200 | — | OK | mistral-web | `8b4f5e9b-bc03-4e54-ab5a-6792d34f1d95` | 4260 | — |
+| inicial | `mistral-web` | pcCasa | 200 | — | OK | mistral-web | `9f9235e8-0609-4a86-ada1-bdd2b560dd3f` | 6499 | — |
+| inicial | `mistral-web` | pcAtendimento | 200 | — | OK | mistral-web | `d8397d39-2c57-4f96-af52-baed24dcbe07` | 4444 | — |
+| inicial | `mistral-web` | T1 | 500 | — | captcha_required | — | `e1b9d955-0ee7-44bd-ab4a-d4136373a5c2` | 6710 | — |
+| inicial | `chatgpt-web` | subagents | 200 | — | OK | chatgpt-web | `c9b3c840-59ff-4967-bcc2-1ea8d1e744a9` | 19779 | — |
+| inicial | `chatgpt-web` | pcCasa | 200 | — | OK | chatgpt-web | `0915b10d-0a28-4a7f-b618-fd459ebd68c2` | 15052 | — |
+| inicial | `chatgpt-web` | pcAtendimento | 200 | — | OK | chatgpt-web | `f820e578-bfd6-450f-8d63-40bb8fc74420` | 15750 | — |
+| inicial | `chatgpt-web` | T1 | 200 | — | OK | chatgpt-web | `4afaa29c-4de9-4d97-9ceb-3acfa27dfef4` | 19604 | — |
+| inicial | `chatgpt-web` | T2 | 200 | — | OK | chatgpt-web | `4786cf8f-22ee-4c63-9729-f3d3ac09feb8` | 14858 | — |
+| inicial | `chatgpt-web` | T3 | 200 | — | OK | chatgpt-web | `74b1f1cb-e929-4468-8e37-85583bd807b1` | 17500 | — |
+| inicial | `chatgpt-web` | T4 | 200 | — | OK | chatgpt-web | `df63cf81-a3a7-4fdd-b281-b86521729f7b` | 12355 | — |
+| inicial | `chatgpt-web` | T5 | 200 | — | resposta divergente | chatgpt-web | `8c11fb58-2f37-4660-83da-20d2a9522af4` | 14907 | — |
+| inicial | `gemini-web` | subagents | 200 | — | OK | gemini-web | `6857c359-6c99-4b82-a120-60345818eb36` | 2472 | — |
+| inicial | `gemini-web` | pcCasa | 200 | — | OK | gemini-web | `dd75f1c7-49d5-4e2d-aa90-ef371a81f2d0` | 1821 | — |
+| inicial | `gemini-web` | pcAtendimento | 200 | — | OK | gemini-web | `5aea0450-ebc1-4357-b336-b7589e67fe02` | 2867 | — |
+| inicial | `gemini-web` | T1 | 200 | — | OK | gemini-web | `8aeaf7b9-34a7-42c9-97a7-ebaafa1c5b32` | 10190 | — |
+| inicial | `gemini-web` | T2 | 200 | — | OK | gemini-web | `a9b14343-08cf-4078-a1c5-912c65255013` | 13155 | — |
+| inicial | `gemini-web` | T3 | 200 | — | OK | gemini-web | `5dda00c7-9e9a-4dd5-8744-74d38fb72b9d` | 12674 | — |
+| reteste | `llama-cpp` | T1 | 200 | — | OK | llama-cpp | `4d4b6111-74e8-43d6-a049-792ed1cf6dbb` | 98116 | — |
+| reteste | `llama-cpp` | T2 | 200 | — | OK | llama-cpp | `eca43694-407a-49bb-93ab-801d4811c09d` | 18310 | — |
+| reteste | `llama-cpp` | T3 | 200 | — | OK | llama-cpp | `aeae3733-7c2e-4180-937c-fc221390e211` | 1331 | — |
+| reteste | `llama-cpp` | T4 | 200 | — | OK | llama-cpp | `5139e990-2d85-42f6-b035-60c66c46db21` | 1093 | — |
+| reteste | `llama-cpp` | T5 | 200 | — | OK | llama-cpp | `485f4062-5335-4c2d-b8fb-eccb7fa8c310` | 1999 | — |
+| reteste | `llama-cpp` | T6 | 200 | — | OK | llama-cpp | `c58abded-8bce-4c6a-9aab-0788ab95950d` | 2113 | — |
+| reteste | `amazonia-web` | T1 | 200 | — | OK | amazonia-web | `8dcd478d-dd00-41b9-859f-934d7d24926b` | 9376 | — |
+| reteste | `amazonia-web` | T2 | 200 | — | OK | amazonia-web | `f5c74498-8242-49e1-8fb9-37911246f7a4` | 9109 | — |
+| reteste | `amazonia-web` | T3 | 200 | — | OK | amazonia-web | `2e246dc0-3ed3-4705-b80d-30060c15a67c` | 7887 | — |
+| reteste | `amazonia-web` | T4 | 200 | — | OK | amazonia-web | `2564d4a8-d0e8-4ce1-a173-8a6186a4a301` | 8143 | — |
+| reteste | `amazonia-web` | T5 | 200 | — | OK | amazonia-web | `b8ea70be-3c4d-4906-8c09-a3ce273f794f` | 7995 | — |
+| reteste | `amazonia-web` | T6 | 200 | — | resposta divergente | amazonia-web | `cc8bd797-45a6-4686-a020-c0db3d1353c6` | 8025 | — |
+| reteste | `maritaca-web` | subagents | 200 | — | OK | maritaca-web | `5c0e17e5-98d8-4706-9e62-d948f4f27482` | 9208 | — |
+| reteste | `maritaca-web` | pcCasa | 200 | — | OK | maritaca-web | `173cfc3e-f3b7-49c5-a43d-b7897ab7db08` | 4819 | — |
+| reteste | `maritaca-web` | pcAtendimento | 200 | — | OK | maritaca-web | `04264b10-137f-4adc-8164-e139e5630b7b` | 5384 | — |
+| reteste | `maritaca-web` | T1 | 200 | — | OK | maritaca-web | `2be57ab8-a550-48f1-bd1e-e54417fcfbf2` | 11487 | — |
+| reteste | `maritaca-web` | T2 | 200 | — | OK | maritaca-web | `febd6f48-6946-4d9c-838f-52150a6462ff` | 9483 | — |
+| reteste | `maritaca-web` | T3 | 200 | — | OK | maritaca-web | `ac409b75-645c-4864-93b8-dae769a8cd34` | 9687 | — |
+| reteste | `maritaca-web` | T4 | 200 | — | OK | maritaca-web | `53e80074-72f4-4712-936d-dcc5fb720fa8` | 10192 | — |
+| reteste | `maritaca-web` | T5 | 200 | — | OK | maritaca-web | `a3f9cfdb-0406-456d-b9e5-2005900e0e63` | 9550 | — |
+| reteste | `maritaca-web` | T6 | 200 | — | OK | maritaca-web | `7304f50d-8511-4022-afa7-80d80cf2ed39` | 11784 | — |
+| reteste | `poe-web` | T1 | 200 | — | OK | poe-web | `f71dffee-8154-469e-a491-c42a09091b37` | 10891 | — |
+| reteste | `poe-web` | T2 | 200 | — | OK | poe-web | `864f7095-78bb-4f3e-b082-3fe5c5705dfb` | 10835 | — |
+| reteste | `poe-web` | T3 | 200 | — | OK | poe-web | `6dcca673-daa2-4fcd-92f8-f6af6c718c71` | 10804 | — |
+| reteste | `poe-web` | T4 | 200 | — | OK | poe-web | `1d167da1-0f24-4112-9442-9c1155c40980` | 9672 | — |
+| reteste | `poe-web` | T5 | 200 | — | OK | poe-web | `1fe9429d-a6d1-4627-b059-5c76f80f5b36` | 11128 | — |
+| reteste | `poe-web` | T6 | 200 | — | OK | poe-web | `fe258b1e-447f-4e03-961a-259c7660eb69` | 12352 | — |
+| reteste | `copilot-web` | subagents | 200 | — | OK | copilot-web | `fefcd939-d9a1-4fce-8b18-d14cfe87e79c` | 5648 | — |
+| reteste | `copilot-web` | T1 | 200 | — | OK | copilot-web | `3fcb826f-a594-4125-9311-0158b602a49c` | 11967 | — |
+| reteste | `copilot-web` | T2 | 200 | — | OK | copilot-web | `9c4dba1b-b22d-42f3-b341-c8962a476478` | 11982 | — |
+| reteste | `copilot-web` | T3 | 200 | — | OK | copilot-web | `feff46b3-15f3-4fad-aaf5-ae769c0b2989` | 12070 | — |
+| reteste | `copilot-web` | T4 | 200 | — | OK | copilot-web | `b73aac65-355f-4e30-aeee-df0f856a7e1d` | 12052 | — |
+| reteste | `copilot-web` | T5 | 200 | — | OK | copilot-web | `7c3149b2-b7dd-4871-a675-9e675c24c557` | 12147 | — |
+| reteste | `copilot-web` | T6 | 200 | — | OK | copilot-web | `337c3c44-f75e-4050-a7a0-6fbc30b9e8f6` | 13128 | — |
+| reteste | `mistral-web` | T1 | 200 | — | OK | mistral-web | `91552d90-e614-4b54-81ac-9a6ace505152` | 11076 | — |
+| reteste | `mistral-web` | T2 | 200 | — | OK | mistral-web | `72c397d9-264d-4573-b592-2ddd1b4b9340` | 10987 | — |
+| reteste | `mistral-web` | T3 | 200 | — | OK | mistral-web | `8ef77346-f022-4bc4-abbd-08d54a3ad6a0` | 11061 | — |
+| reteste | `mistral-web` | T4 | 200 | — | OK | mistral-web | `848f908a-31de-4510-8ea5-2638f9e823e9` | 10967 | — |
+| reteste | `mistral-web` | T5 | 200 | — | OK | mistral-web | `ce2e3e58-d30a-4aa3-8fc1-2b7d1118a70f` | 15997 | — |
+| reteste | `mistral-web` | T6 | — | 500 | CLIENT_TIMEOUT | — | `40455478-5a59-4c55-b228-e0b324a10343` | 257947 | 304532 |
+| reteste | `chatgpt-web` | T1 | 200 | — | OK | chatgpt-web | `7c8169af-54a9-42a5-8802-bc957536e7a7` | 16355 | — |
+| reteste | `chatgpt-web` | T2 | 200 | — | OK | chatgpt-web | `8e7ebb67-eb13-4372-8247-a73438208e75` | 15552 | — |
+| reteste | `chatgpt-web` | T3 | 200 | — | OK | chatgpt-web | `f87b4768-dc19-4127-81e5-6e482f0c4f8f` | 16145 | — |
+| reteste | `chatgpt-web` | T4 | 200 | — | OK | chatgpt-web | `e1cbc166-78d3-4794-8233-d213af3c8bb0` | 14650 | — |
+| reteste | `chatgpt-web` | T5 | 200 | — | OK | chatgpt-web | `6442c4b9-fcb6-4e7a-b580-bf670302be7d` | 15139 | — |
+| reteste | `chatgpt-web` | T6 | 200 | — | OK | chatgpt-web | `6b5d38e4-cf2c-4e39-a4fc-10073d631b86` | 14327 | — |
+| reteste | `gemini-web` | T1 | 200 | — | OK | gemini-web | `b4f31c45-484d-45fd-b6b8-e0632b318eab` | 19207 | — |
+| reteste | `gemini-web` | T2 | 200 | — | OK | gemini-web | `2f7195ef-1cae-45ce-8114-3188f03f732d` | 18902 | — |
+| reteste | `gemini-web` | T3 | 200 | — | OK | gemini-web | `f7d34267-edb7-46ca-b865-fb8626e87f9e` | 57942 | — |
+| reteste | `gemini-web` | T4 | 200 | — | OK | gemini-web | `f982a1ce-d95d-4a4a-b6ea-ac2c2e02644f` | 14592 | — |
+| reteste | `gemini-web` | T5 | 200 | — | OK | gemini-web | `0b280e84-8b26-45f8-890c-ac826cd95f44` | 18902 | — |
+| reteste | `gemini-web` | T6 | 200 | — | OK | gemini-web | `224dba12-4be2-4909-809d-bd7aefad1f7a` | 14188 | — |
+| reteste | `kimi-web` | subagents | 200 | — | OK | kimi-web | `bb6df11a-b378-4e21-a355-261e917ffe66` | 7819 | — |
+| reteste | `kimi-web` | pcCasa | 200 | — | OK | kimi-web | `e08a704b-5a1c-4474-88f6-59167c2efcdf` | 3128 | — |
+| reteste | `kimi-web` | pcAtendimento | 200 | — | OK | kimi-web | `27b9c61b-a898-4c29-9999-b4c3ec0d2d41` | 3441 | — |
+| reteste | `kimi-web` | T1 | 500 | — | auth_required | — | `187afd9d-7099-4f38-91a9-7261f9a22b9a` | 10274 | — |
+| reteste | `mimo-web` | subagents | 200 | — | OK | mimo-web | `aa7ab04e-068d-406b-aef5-501f402cd008` | 3932 | — |
+| reteste | `mimo-web` | pcCasa | 200 | — | OK | mimo-web | `d72d4cb2-a1bd-4122-9fa2-261ffe34bd07` | 2693 | — |
+| reteste | `mimo-web` | pcAtendimento | 200 | — | OK | mimo-web | `204bac54-23b2-47de-a3c8-a06a5b18f2ac` | 3601 | — |
+| reteste | `mimo-web` | T1 | 200 | — | OK | mimo-web | `19a8d535-cd10-4c79-9bd9-e52be5e90451` | 17708 | — |
+| reteste | `mimo-web` | T2 | 200 | — | resposta divergente | mimo-web | `dda5c477-e9c2-47e5-b659-bb5412120e8b` | 13486 | — |
+| reteste | `mimo-web` | T3 | 200 | — | OK | mimo-web | `eaac1b52-6c65-442b-83ae-e880df21394f` | 26021 | — |
+| reteste | `mimo-web` | T4 | 200 | — | OK | mimo-web | `0475251b-e197-4457-98c0-f8ac79419d8e` | 13319 | — |
+| reteste | `mimo-web` | T5 | 200 | — | OK | mimo-web | `0818552d-30b9-4661-959a-99b6c654b5f5` | 13360 | — |
+| reteste | `mimo-web` | T6 | 200 | — | OK | mimo-web | `3dc15fa9-80f7-4d2e-8d7e-94cfe8d9800c` | 13382 | — |
+| reteste | `auto` | subagents | 200 | — | OK | chatgpt-web | `658fc817-d3d3-4b90-81c3-24cb4bad049e` | 92813 | — |
+| reteste | `auto` | pcCasa | 200 | — | OK | chatgpt-web | `c4d6db41-c5c7-4814-8f6e-fcb9d6c2f345` | 72900 | — |
+| reteste | `auto` | pcAtendimento | 200 | — | OK | chatgpt-web | `a82a9797-5ec5-41f9-bdbe-442815ce3fb1` | 68326 | — |
+| reteste | `auto` | T1 | 200 | — | OK | chatgpt-web | `623bf48a-609d-4ff9-813d-c3d4f20b3842` | 74222 | — |
+| reteste | `auto` | T2 | 200 | — | OK | chatgpt-web | `a1683a93-d185-46b2-87f3-14fc76c725d9` | 74149 | — |
+| reteste | `auto` | T3 | 200 | — | OK | chatgpt-web | `0f45cbee-b2f2-4635-aaac-8a5463342934` | 76847 | — |
+| reteste | `auto` | T4 | 200 | — | OK | chatgpt-web | `d0b140e6-fc48-4aa6-ac6c-b50bc138eb49` | 94089 | — |
+| reteste | `auto` | T5 | 200 | — | OK | chatgpt-web | `604d5c24-e015-489a-9b76-d7386ea8efe5` | 122810 | — |
+| reteste | `auto` | T6 | 200 | — | OK | chatgpt-web | `29749c33-29d1-4454-be9d-4100ee6ab147` | 112722 | — |
+| reteste | `auto-low` | subagents | 200 | — | OK | chatgpt-web | `061a2adb-4469-4c18-8cde-61e50156a398` | 92164 | — |
+| reteste | `auto-low` | pcCasa | 200 | — | OK | chatgpt-web | `31eee595-b9ea-439f-ad80-390788ece6c5` | 96124 | — |
+| reteste | `auto-low` | pcAtendimento | 200 | — | OK | chatgpt-web | `ffb4db9d-7fea-4276-b04c-7546166722cd` | 99450 | — |
+| reteste | `auto-low` | T1 | 200 | — | OK | chatgpt-web | `b6ea2cb7-04ef-494a-843c-6291758274e4` | 95464 | — |
+| reteste | `auto-low` | T2 | 200 | — | OK | chatgpt-web | `3c29316a-fd6e-4c41-ab79-45b3e684335c` | 99057 | — |
+| reteste | `auto-low` | T3 | 200 | — | OK | chatgpt-web | `3160b275-fc88-4830-abe1-4abccc273475` | 102106 | — |
+| reteste | `auto-low` | T4 | 200 | — | OK | chatgpt-web | `a1a94106-a0b7-4740-84ac-30ef205cd4a3` | 103881 | — |
+| reteste | `auto-low` | T5 | 200 | — | OK | chatgpt-web | `8f7bc9a5-639a-41d9-a10f-6712ccad0d04` | 110424 | — |
+| reteste | `auto-low` | T6 | 200 | — | OK | chatgpt-web | `0ce42491-eca6-4a2d-8399-4187ede22543` | 115654 | — |
+| reteste | `auto-medium` | subagents | 200 | — | OK | chatgpt-web | `5c65072c-2d0e-4e7c-98ef-5a08bd643413` | 115464 | — |
+| reteste | `auto-medium` | pcCasa | 200 | — | OK | chatgpt-web | `7d49326f-c815-43b8-a7d1-94128ae96275` | 135347 | — |
+| reteste | `auto-medium` | pcAtendimento | 200 | — | OK | chatgpt-web | `8fb778fa-b7b4-4da8-af5a-39c6fa91525a` | 123358 | — |
+| reteste | `auto-medium` | T1 | 200 | — | OK | chatgpt-web | `1ce3a1ed-ca3a-4dd8-ae01-c3d96e66b5f9` | 124921 | — |
+| reteste | `auto-medium` | T2 | 200 | — | OK | chatgpt-web | `4afb4ee6-7e39-4bb3-8ecd-b2bcfcfd5799` | 131316 | — |
+| reteste | `auto-medium` | T3 | 200 | — | OK | chatgpt-web | `091be154-e51a-4674-ab51-86746f428b14` | 130308 | — |
+| reteste | `auto-medium` | T4 | 200 | — | OK | chatgpt-web | `8ce2c4f5-22c9-424a-ac53-51c32ac30eb3` | 131791 | — |
+| reteste | `auto-medium` | T5 | 200 | — | OK | chatgpt-web | `7a237615-a380-44b9-8281-684b1856d62d` | 135971 | — |
+| reteste | `auto-medium` | T6 | 200 | — | OK | chatgpt-web | `cc9e451c-9c71-4f55-a9cb-2f49b6fe8d61` | 139385 | — |
+| reteste | `auto-high` | subagents | 200 | — | OK | chatgpt-web | `db464403-5c08-4d05-9b71-c9f3ca6114df` | 142441 | — |
+| reteste | `auto-high` | pcCasa | 200 | — | OK | chatgpt-web | `a35a9bd7-44a0-43fe-8fa3-f0979d070a51` | 145085 | — |
+| reteste | `auto-high` | pcAtendimento | 200 | — | OK | chatgpt-web | `711471a4-20f7-4fbd-bb20-77f9b7808b0b` | 145967 | — |
+| reteste | `auto-high` | T1 | 200 | — | OK | chatgpt-web | `4f045d35-b24c-4301-be24-a5cbf33a4db0` | 150145 | — |
+| reteste | `auto-high` | T2 | 200 | — | OK | chatgpt-web | `76cd0f55-293f-4b29-9247-107c766a17b7` | 159498 | — |
+| reteste | `auto-high` | T3 | 200 | — | OK | chatgpt-web | `025b6308-65f6-48c4-b46a-366b53904d67` | 155214 | — |
+| reteste | `auto-high` | T4 | 200 | — | OK | chatgpt-web | `f19d0340-39ea-439a-9d8f-09088ea76661` | 161250 | — |
+| reteste | `auto-high` | T5 | 200 | — | OK | chatgpt-web | `93e328ac-b99e-4018-b8b9-e7ae193292eb` | 156528 | — |
+| reteste | `auto-high` | T6 | 200 | — | OK | chatgpt-web | `e6df2a80-78ed-4fa3-aa79-53865fa341a9` | 170089 | — |
+| reteste | `chatgpt-web-low` | subagents | 200 | — | OK | chatgpt-web | `79abb583-1697-4418-b75f-8398beeaa5d5` | 22686 | — |
+| reteste | `chatgpt-web-low` | pcCasa | 200 | — | OK | chatgpt-web | `09426e8f-2e03-4a9b-8aa1-f1489f71313f` | 22506 | — |
+| reteste | `chatgpt-web-low` | pcAtendimento | 200 | — | OK | chatgpt-web | `92b3387f-17e8-4312-a869-7d529e5a5d67` | 22886 | — |
+| reteste | `chatgpt-web-low` | T1 | 200 | — | OK | chatgpt-web | `75dc75c6-e0c1-423c-94bd-25dcd5ca4328` | 27053 | — |
+| reteste | `chatgpt-web-low` | T2 | 200 | — | OK | chatgpt-web | `b10d32f2-6dc4-443c-93ae-cbb21f8ae8cc` | 21806 | — |
+| reteste | `chatgpt-web-low` | T3 | 200 | — | OK | chatgpt-web | `156ccc88-1fe5-4525-b299-b332d47721fb` | 23677 | — |
+| reteste | `chatgpt-web-low` | T4 | 200 | — | OK | chatgpt-web | `8bc750e3-8694-40d3-b742-e271620ce3e1` | 22699 | — |
+| reteste | `chatgpt-web-low` | T5 | 200 | — | OK | chatgpt-web | `1fd66134-acda-416b-9300-92089dcc66cf` | 21963 | — |
+| reteste | `chatgpt-web-low` | T6 | 200 | — | OK | chatgpt-web | `8f50bed5-1575-407c-a0cf-c79225951353` | 23124 | — |
+| reteste | `chatgpt-web-medium` | subagents | 200 | — | OK | chatgpt-web | `679d9fdf-524c-4639-8bec-8aeddbf31a7f` | 24354 | — |
+| reteste | `chatgpt-web-medium` | pcCasa | 200 | — | OK | chatgpt-web | `aaf74c7e-c5d1-4377-8404-0a8331225cd6` | 23186 | — |
+| reteste | `chatgpt-web-medium` | pcAtendimento | 200 | — | OK | chatgpt-web | `09eee061-10d2-4737-8f36-ea6008837eec` | 23046 | — |
+| reteste | `chatgpt-web-medium` | T1 | 200 | — | OK | chatgpt-web | `0ed7cb41-c5a3-499d-a271-0ac7fa6c9a69` | 23719 | — |
+| reteste | `chatgpt-web-medium` | T2 | 200 | — | OK | chatgpt-web | `4329876c-cb22-41fd-9566-8288491c1d14` | 23410 | — |
+| reteste | `chatgpt-web-medium` | T3 | 200 | — | OK | chatgpt-web | `58d96e3f-ec92-4fa6-873f-7985f334ee81` | 23099 | — |
+| reteste | `chatgpt-web-medium` | T4 | 200 | — | OK | chatgpt-web | `eff19414-c1d7-42b7-acf0-7c3e841b82f9` | 22721 | — |
+| reteste | `chatgpt-web-medium` | T5 | 200 | — | OK | chatgpt-web | `875ef28b-05fc-489f-a49c-542294acaac9` | 23654 | — |
+| reteste | `chatgpt-web-medium` | T6 | 200 | — | OK | chatgpt-web | `7a89afea-d9b9-4474-bcca-58a085960c82` | 23081 | — |
+| reteste | `chatgpt-web-high` | subagents | 200 | — | OK | chatgpt-web | `a2eaf5bc-852f-44fc-8864-a2c201b54f59` | 24478 | — |
+| reteste | `chatgpt-web-high` | pcCasa | 200 | — | OK | chatgpt-web | `0248003a-318e-417d-80ed-41ecfee5cabd` | 24903 | — |
+| reteste | `chatgpt-web-high` | pcAtendimento | 200 | — | OK | chatgpt-web | `2432e1c8-7075-419c-9cad-d0e48e1323bd` | 22906 | — |
+| reteste | `chatgpt-web-high` | T1 | 200 | — | OK | chatgpt-web | `719c3e27-959a-403a-bf48-8a355c0fbffc` | 23571 | — |
+| reteste | `chatgpt-web-high` | T2 | 200 | — | OK | chatgpt-web | `5902566f-7439-4484-9a3e-154b96776452` | 23071 | — |
+| reteste | `chatgpt-web-high` | T3 | 200 | — | OK | chatgpt-web | `344f9511-aeb0-41f5-a4ef-79d572664017` | 23080 | — |
+| reteste | `chatgpt-web-high` | T4 | 200 | — | OK | chatgpt-web | `a2c4d86e-cb02-491c-aeaa-801f177db6f6` | 22723 | — |
+| reteste | `chatgpt-web-high` | T5 | 200 | — | OK | chatgpt-web | `7eabe067-e356-4107-b385-33f681a74d7f` | 25674 | — |
+| reteste | `chatgpt-web-high` | T6 | 200 | — | OK | chatgpt-web | `33dae2bd-d413-4dca-aad8-13d5d669eb8c` | 23986 | — |
+| retomada | `claude-web` | subagents | 200 | — | OK | claude-web | `457d02bd-870d-406c-88ae-c18c2892743d` | 18256 | — |
+| retomada | `claude-web` | pcCasa | 200 | — | OK | claude-web | `fc98cf61-a257-44ce-887f-6a6dbb0945b6` | 10681 | — |
+| retomada | `claude-web` | pcAtendimento | 200 | — | OK | claude-web | `e27c055a-c93c-42c6-b207-6e596e71e076` | 12000 | — |
+| retomada | `claude-web` | T1 | 200 | — | OK | claude-web | `862d19b8-6741-4dd4-99c2-e56da766fa9d` | 30267 | — |
+| retomada | `claude-web` | T2 | 200 | — | OK | claude-web | `ad382afb-bdc5-4ea5-ae01-824a237f3bba` | 32390 | — |
+| retomada | `claude-web` | T3 | 200 | — | OK | claude-web | `cb659950-dee7-4566-8778-3925139ee306` | 30116 | — |
+| retomada | `claude-web` | T4 | 200 | — | OK | claude-web | `ef92fb61-7432-4212-a6d8-2ce1f05803f2` | 29780 | — |
+| retomada | `claude-web` | T5 | 200 | — | OK | claude-web | `5ec07fa7-a0e0-4b3e-973c-9b986389f6c8` | 30054 | — |
+| retomada | `claude-web` | T6 | 200 | — | OK | claude-web | `1b4918a6-34bb-42d6-a04f-517eed7009e5` | 28724 | — |
+| retomada | `deepseek-web` | subagents | 200 | — | OK | deepseek-web | `ec4827c9-544a-45d9-9f22-c4d8953d1228` | 12020 | — |
+| retomada | `deepseek-web` | pcCasa | 200 | — | OK | deepseek-web | `25e757aa-f4fc-4bff-a95e-4951a65daf57` | 11137 | — |
+| retomada | `deepseek-web` | pcAtendimento | 200 | — | OK | deepseek-web | `fd91f0b5-55ae-487d-a5f0-35743cc22dff` | 11939 | — |
+| retomada | `deepseek-web` | T1 | 500 | — | captcha_required | — | `8d140220-6087-4c15-9cc0-7cb623771803` | 25467 | — |
+| retomada | `zai-web` | subagents | 200 | — | OK | zai-web | `9445b543-e3e4-4078-b36e-8f006cf4ae77` | 12968 | — |
+| retomada | `zai-web` | pcCasa | 200 | — | OK | zai-web | `0c062c31-a80a-498b-ac8a-07b8bf809e93` | 14606 | — |
+| retomada | `zai-web` | pcAtendimento | 200 | — | OK | zai-web | `6c50f9bc-99ad-49ce-8781-2b42046b653a` | 13392 | — |
+| retomada | `zai-web` | T1 | — | 500 | CLIENT_TIMEOUT | — | `7084a39a-4b09-4706-8753-cb969f9a0ebc` | 276208 | 329652 |
+| retomada | `perplexity-web` | subagents | 200 | — | OK | perplexity-web | `53e3ce3b-3bf6-4596-b3d4-98a28a46393d` | 12619 | — |
+| retomada | `perplexity-web` | pcCasa | 200 | — | OK | perplexity-web | `c2946dd0-2986-4614-a42d-b002ad53cd18` | 11402 | — |
+| retomada | `perplexity-web` | pcAtendimento | 200 | — | OK | perplexity-web | `a3cd9bf3-35e3-47e1-b1ee-c413add6f2e2` | 12269 | — |
+| retomada | `perplexity-web` | T1 | 200 | — | OK | perplexity-web | `43cf7b8c-578e-4f6a-aa28-8b8fe79b9d33` | 31098 | — |
+| retomada | `perplexity-web` | T2 | 200 | — | OK | perplexity-web | `f60763fc-77cf-4008-aafe-44251718cf30` | 33362 | — |
+| retomada | `perplexity-web` | T3 | 200 | — | OK | perplexity-web | `c37d0fed-70e5-421a-9618-37adfc2b48e5` | 33656 | — |
+| retomada | `perplexity-web` | T4 | 200 | — | OK | perplexity-web | `81b3ec2b-b748-456b-9cab-a2bdfe2e6ffb` | 34561 | — |
+| retomada | `perplexity-web` | T5 | 200 | — | OK | perplexity-web | `a54060d6-ae9a-4dab-9708-12d8f474268f` | 31597 | — |
+| retomada | `perplexity-web` | T6 | 200 | — | OK | perplexity-web | `0434d046-dfae-4bf8-8339-af0c251219e6` | 30598 | — |
+| retomada | `grok-web` | subagents | 200 | — | OK | grok-web | `0aeb795f-fadc-4def-92ea-cecd98ba49e5` | 13466 | — |
+| retomada | `grok-web` | pcCasa | 200 | — | OK | grok-web | `4e85dcbb-5597-4809-bf6a-2f6b439ad3a7` | 11769 | — |
+| retomada | `grok-web` | pcAtendimento | 200 | — | OK | grok-web | `7038c06f-56ba-4a23-9780-c8c5d6564b0d` | 12986 | — |
+| retomada | `grok-web` | T1 | 200 | — | OK | grok-web | `a1c35fe3-5dc5-491d-8992-f90f7f15c9d6` | 42187 | — |
+| retomada | `grok-web` | T2 | 200 | — | OK | grok-web | `d979aa29-08a3-437d-b6bb-2fa561ff40d8` | 39027 | — |
+| retomada | `grok-web` | T3 | 200 | — | OK | grok-web | `f5013d57-d4c3-4bf4-950f-0cce94933578` | 36840 | — |
+| retomada | `grok-web` | T4 | 200 | — | OK | grok-web | `8182ea51-8511-4cdb-96e8-fb033b2d834f` | 36562 | — |
+| retomada | `grok-web` | T5 | 200 | — | OK | grok-web | `cf66651c-bace-48a3-b43b-e906793589fd` | 37406 | — |
+| retomada | `grok-web` | T6 | 200 | — | OK | grok-web | `35161e11-985d-4d38-bae8-f73db870903d` | 36065 | — |
+| retomada | `meta-web` | subagents | 200 | — | OK | meta-web | `1525e344-5030-4786-b848-2a5dacfbe8c1` | 13625 | — |
+| retomada | `meta-web` | pcCasa | 200 | — | OK | meta-web | `c6d43c9f-1cda-40e4-ba5a-df855a187e65` | 11709 | — |
+| retomada | `meta-web` | pcAtendimento | 200 | — | OK | meta-web | `43b9b2d9-2c46-4dab-931c-7d7fbebee67c` | 13268 | — |
+| retomada | `meta-web` | T1 | 200 | — | OK | meta-web | `b45e247b-29c9-4f1a-86d9-821861ba2ef2` | 31902 | — |
+| retomada | `meta-web` | T2 | 200 | — | OK | meta-web | `577394c4-2935-451c-af96-029cc2672ac6` | 33660 | — |
+| retomada | `meta-web` | T3 | 200 | — | OK | meta-web | `58d5e774-59e8-48b0-8c95-a1deab973fc4` | 33553 | — |
+| retomada | `meta-web` | T4 | 200 | — | OK | meta-web | `e39a0e7e-e53e-4c42-9c9c-3a09664bdd01` | 34519 | — |
+| retomada | `meta-web` | T5 | 200 | — | OK | meta-web | `e6cb48d1-9152-4ca3-8096-5d8ffe9a22d2` | 32388 | — |
+| retomada | `meta-web` | T6 | 200 | — | OK | meta-web | `094e14ec-1ed1-4a57-8c5a-6b76d0e317fb` | 33196 | — |
+
+### Probes sem prompt
+
+| Rodada | Provedor | HTTP | Código | `requestId` | Latência (ms) |
+| --- | --- | --- | --- | --- | ---: |
+| inicial | `chatgpt-web` | 200 | ok | `e2631a38-3976-4de2-ab20-cbfdfc93252c` | 41 |
+| inicial | `claude-web` | 409 | unavailable | `e65c0d76-d320-47bb-871d-cd5b3bada64f` | 2231 |
+| inicial | `gemini-web` | 200 | ok | `914d6fb5-7df7-4cd2-9e97-65cc55879ddb` | 4994 |
+| inicial | `qwen-web` | 409 | unavailable | `3f5c65f5-2bb6-4a81-80a8-6d77fcc99f53` | 4679 |
+| inicial | `deepseek-web` | 409 | cdp_tab_missing | `00c40f61-bcfa-41fe-8e13-acc7f8f150fb` | 21 |
+| inicial | `kimi-web` | 200 | ok | `8d5292ea-33fb-430a-b2cb-08384c602206` | 1815 |
+| inicial | `zai-web` | 409 | cdp_tab_missing | `1a6ed560-41f3-4314-8035-d63f6b4031fc` | 45 |
+| inicial | `mimo-web` | 200 | ok | `61527354-d5fe-4c9b-b28c-2ceafadc5d7c` | 1756 |
+| inicial | `perplexity-web` | 409 | cdp_tab_missing | `4006df4f-4ac8-409b-83f6-87f0439d5c6f` | 54 |
+| inicial | `grok-web` | 409 | cdp_tab_missing | `1dedc9e5-0b14-4143-af8f-da4275466622` | 20 |
+| inicial | `meta-web` | 409 | cdp_tab_missing | `a3885e78-1219-47c5-8d37-cc3494ebe557` | 11 |
+| inicial | `llama-cpp` | 200 | ok | `9325243b-7559-4785-b714-e21d525b334e` | 13 |
+| inicial | `amazonia-web` | 200 | ok | `a9f0e3e8-12f0-4e72-8eb1-92afebdcea60` | 1768 |
+| inicial | `maritaca-web` | 409 | cdp_tab_missing | `fea1676b-24b8-48a2-9f05-c2d9b2b1e118` | 1612 |
+| inicial | `poe-web` | 200 | ok | `20af2176-587b-4a3d-b9f8-3d4ee8b7c49b` | 1616 |
+| inicial | `copilot-web` | 200 | ok | `db22969c-ddf7-482d-9ded-df6971e123b2` | 1604 |
+| inicial | `mistral-web` | 200 | ok | `3f0260ec-97dd-4be1-bd22-a276eda655fe` | 1893 |
+| retomada | `claude-web` | 200 | ok | `36dd5487-a2a1-4b47-8c69-45f4e1af08d0` | 11030 |
+| retomada | `qwen-web` | 409 | unavailable | `67aeac3e-d45f-437f-a9f1-fd6827496619` | 13547 |
+| retomada | `deepseek-web` | 200 | ok | `4f2e70bf-c3ab-48e0-b1f4-cdf645e39414` | 11598 |
+| retomada | `zai-web` | 200 | ok | `129b6c22-14ed-4ec9-9b04-523b9f5e8cae` | 10604 |
+| retomada | `perplexity-web` | 200 | ok | `f384dac4-baa6-4f1c-9703-f22c9c35f0a0` | 10846 |
+| retomada | `grok-web` | 200 | ok | `e5204217-b302-4836-aa39-4f6b973e5bdf` | 10695 |
+| retomada | `meta-web` | 200 | ok | `11f84cdb-d84d-473b-b8e4-693316b8c1a9` | 10703 |
+| retomada | `kimi-web` | 200 | ok | `2d871d11-772b-4a20-aef3-cd665b22ac1a` | 10654 |
+| reteste | `maritaca-web` | 200 | ok | `ce0eb14c-6ade-489f-a721-6faf152bd910` | — |

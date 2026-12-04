@@ -719,8 +719,12 @@ export function requestNeedsTools(
   // Protocol-level function_call_output continuations are handled by the
   // caller before routing.
   const humanTurns = humanUserTexts(input);
-  const current = humanTurns.at(-1) ?? "";
-  const previous = humanTurns.at(-2) ?? "";
+  // A fenced Markdown attachment is reference material, not a command
+  // request. Preserve it in the model input and exclude it from intent checks.
+  const withoutMarkdown = (text: string) =>
+    text.replace(/^[ \t]*```(?:markdown|md)[ \t]*\r?\n[\s\S]*?^[ \t]*```[ \t]*\r?$/gim, "");
+  const current = withoutMarkdown(humanTurns.at(-1) ?? "");
+  const previous = withoutMarkdown(humanTurns.at(-2) ?? "");
   if (hasToolCatalog) {
     const toolNames = (body.tools as unknown[])
       .map((tool) => tool && typeof tool === "object" ? String((tool as Record<string, unknown>).name ?? "") : "")

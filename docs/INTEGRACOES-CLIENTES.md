@@ -345,3 +345,19 @@ Os quatro resultados vieram do navegador na rota solicitada. Maritaca e Poe exig
 ## Auditoria consolidada — 03/12/2026
 
 Auditoria de 03/12/2026: 24 IDs no catálogo, incluindo Copilot e Mistral, e 17 entradas no diagnóstico (16 Web e llama.cpp). Typecheck aprovado, 248/248 testes e 4/4 checksums por alvo. A bateria registrou 11/11 execuções Windows no PC-CASA, com validação separada de dois turnos entre PC-CASA e PC-ATENDIMENTO. Amazônia IA, Maritaca, Poe, Copilot e Mistral passaram em inferência curta. O OpenClaw mantém `safeguard` com `router-web/gemini-web`; há evidência de resumo sintético, e um `/compact` real segue pendente.
+
+## Bateria com nota Markdown e seis turnos — 04/12/2026
+
+Os 24 IDs foram inventariados. 22/24 emitiram `subagents` conforme o schema e dois planos de `exec` válidos com `host=node`, nó e comando exatos. `llama-cpp` é rota de texto. Qwen teve probe 409 nas duas rodadas. 17/24 passaram nos seis turnos e 23/24 chegaram a iniciar a sessão.
+
+A execução física foi checada separadamente pelo Téo/OpenClaw. PC-CASA, Windows, confirmou `hostname` em 129.764 ms. PC-ATENDIMENTO, Linux/WSL2, confirmou `uname -a` em 104.142 ms. Cada ensaio teve uma chamada `exec`, zero falhas e saída curta. A rota direta do Gateway retornou HTTP 404 para `exec`. Os planos por ID e as duas execuções físicas não equivalem a recibos físicos por provedor.
+
+O cadastro do provedor `router-web` no OpenClaw ainda mantém Groq e não lista Amazônia IA, Maritaca, Poe, Copilot e Mistral. Os ensaios por ID usaram a API do Router em loopback. O `safeguard` permanece configurado. Os seis turnos verificam continuidade e recuperação de uma nota curta, sem forçar compactação ou saturar a janela.
+
+Dois defeitos tiveram teste falhando antes do ajuste. A verificação de CAPTCHA considerava texto de conversa na Amazônia IA, Poe, Copilot e Mistral. Nos adaptadores de aba existente, a inspeção agora separa mensagens e interface, mantendo a detecção do widget e do desafio visível. A classificação de ferramentas exclui blocos `markdown` e `md` das heurísticas de intenção, mantendo a nota na entrada do modelo e comandos explícitos sujeitos às regras existentes.
+
+Após a correção, o MiMo divergiu no total do catálogo (T2), e a Amazônia IA divergiu no marcador (T6), ambos HTTP 200. Mistral T6 e Z.ai T1 expiraram no cliente e tiveram HTTP 500 no servidor, após 304.532 e 329.652 ms. Não houve evidência de estouro de contexto nesses dois casos. Kimi exigiu autenticação, e DeepSeek apresentou widget de verificação. O reteste do Gemini passou após a espera inicial no T4 ser interrompida para recarga.
+
+Validação com 250/250 testes em 30 arquivos, typecheck aprovado e pacotes standalone Windows x64 e Linux x64 com 4/4 checksums por alvo.
+
+A [matriz por ID e os recibos sanitizados](VALIDACAO-AO-VIVO.md#bateria-com-nota-markdown-e-seis-turnos--04122026) registram HTTP, causa, `requestId` e latência.

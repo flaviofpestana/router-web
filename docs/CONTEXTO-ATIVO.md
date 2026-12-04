@@ -3,8 +3,9 @@
 ## Estado do sistema
 
 - Serviço local em `127.0.0.1:17844`, `/health` HTTP 200. Catálogo com 24 IDs, incluindo `auto`.
-- Auditoria de 03/12/2026: typecheck OK, 248/248 testes; bridge standalone Windows/Linux com 4/4 checksums por alvo.
+- Auditoria de 03/12/2026: typecheck OK, 250/250 testes; bridge standalone Windows/Linux com 4/4 checksums por alvo.
 - Estados abaixo representam a última evidência documentada. A disponibilidade Web depende da sessão do Chrome dedicado.
+- Bateria de 04/12/2026: 22 IDs passaram no schema e nos dois planos de nó, 17 passaram nos seis turnos. Os recibos físicos dos dois nós e a matriz por ID estão em `docs/VALIDACAO-AO-VIVO.md`.
 
 ## Provedores
 
@@ -39,5 +40,6 @@
 ## Pendências imediatas
 
 - Validar visualmente o popup de idade do Qwen após inatividade.
+- Alinhar o cadastro de modelos do OpenClaw ao catálogo do Router e repetir a bateria após recuperar as sessões bloqueadas.
 - Validar `/compact` em sessão de teste. O sumarizador `router-web/gemini-web` passou em ensaio sintético.
 - Definir o repositório GitHub privado, autorizar o primeiro push e confirmar o CI. A árvore local de release inclui a licença MIT e passou no Gitleaks.
