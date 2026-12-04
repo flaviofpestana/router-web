@@ -39,6 +39,8 @@
 - Metadados de entrada do Telegram não contam como pedido de ferramenta. Atenção manual em rota explícita retorna 409 sem abrir disjuntor. Timeout após envio confirmado encerra a tentativa sem reenvio.
 - Consulta de IP local usa exec somente leitura. Acompanhamento sobre um comando anterior não dispara nova execução.
 
+- Claude Web homologado em 04/12 no grupo Telegram, com PC-ATENDIMENTO (WSL2), acompanhamento sem novo exec e PC-CASA (Windows). Recibos em VALIDACAO-AO-VIVO.md.
+
 ## Pendências imediatas
 
 - Validar visualmente o popup de idade do Qwen após inatividade.

@@ -424,3 +424,17 @@ Os dois ensaios usaram sessões novas com o canal Telegram no Gateway, sem publi
 Os probes dos novos provedores nessa rodada registraram HTTP 409 em Mistral (`348ac68a-b86e-48af-9aaa-a862902398d0`), Copilot (`256e8512-8aff-4667-8923-9c95021734c1`), Maritaca (`60957fd0-0f13-4e58-a4ca-12dd31d474bf`) e Poe (`5dbfb805-cc19-4a67-bec3-84898c0853ec`). O cliente do probe de Poe expirou antes do recibo do Router. Os probes confirmam indisponibilidade nessa rodada e não homologam inferência. Nenhum desafio foi contornado.
 
 O ensaio de `auto` pelo Gateway expirou no cliente aos 190 s, sem recibo de conclusão na janela adicional observada. A latência de `auto` permanece pendente. O ajuste não alterou sua ordem de fallback.
+
+## Homologação no grupo Router web testes em 04/12/2026
+
+Claude Web foi homologado na mesma sessão do Telegram, com consulta somente leitura no PC-ATENDIMENTO (Linux/WSL2), acompanhamento contextual sem nova execução e consulta direcionada ao PC-CASA (Windows). A validação no grupo confirmou os dois nós. Os recibos de `/health/logs` e do registro persistido confirmam as etapas do `exec` e a continuidade dos três turnos.
+
+Horários de conclusão em America/Sao_Paulo. Latência medida pelo Router Web.
+
+| Hora | Etapa | HTTP | Latência | requestId |
+| --- | --- | ---: | ---: | --- |
+| 13:18:21 | PC-ATENDIMENTO (Linux/WSL2), emissão de `exec` | 200 | 16.329 ms | `224cfdd3-cf10-4789-bb01-9e2626f20494` |
+| 13:18:38 | PC-ATENDIMENTO (Linux/WSL2), retorno de `exec` | 200 | 15.844 ms | `9616bd4e-5d57-4313-849b-c786cd7f5c21` |
+| 14:01:40 | Acompanhamento na mesma sessão, sem novo `exec` | 200 | 44.598 ms | `4ecd69b7-8191-4deb-9c65-6a408d9547d7` |
+| 14:07:49 | PC-CASA (Windows), emissão de `exec` | 200 | 16.692 ms | `16619419-9ced-426e-b2e8-bf687651f8da` |
+| 14:08:30 | PC-CASA (Windows), retorno de `exec` | 200 | 16.078 ms | `6e312d57-0f23-47c2-801a-d3e4f25c0cd4` |
