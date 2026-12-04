@@ -172,15 +172,21 @@ export function isOpenClawInternalContextText(text: string): boolean {
 
 // Undefined means "not a human turn"; an empty string is still a new human
 // boundary (for example, an image-only message) and must hide older results.
+function userTextWithoutInboundMetadata(text: string): string | undefined {
+  if (isOpenClawInternalContextText(text)) return;
+  const cleaned = text
+    .replace(/^(?:Conversation info|Sender|Forwarded message context|Location|Structured object)(?: \(untrusted metadata\):|: ⟦openclaw:ctx⟧)[ \t]*\r?\n\x60{3}json[ \t]*\r?\n[\s\S]*?^\x60{3}[ \t]*(?:\r?\n|$)/gm, "");
+  const humanText = cleaned.replace(/^Context: ⟦openclaw:ctx⟧[ \t]*(?:\r?\n|$)[\s\S]*$/m, "");
+  return humanText === text ? text : humanText.trim() || undefined;
+}
+
 export function webHumanTurnText(item: unknown): string | undefined {
-  if (typeof item === "string") {
-    return isOpenClawInternalContextText(item) ? undefined : item;
-  }
+  if (typeof item === "string") return userTextWithoutInboundMetadata(item);
   const record = asRecord(item);
   if (!record || (record.role !== "user" && record.type !== "input_text")) return;
   const text = record.type === "input_text" && typeof record.text === "string"
     ? record.text : contentText(record.content);
-  return isOpenClawInternalContextText(text) ? undefined : text;
+  return userTextWithoutInboundMetadata(text);
 }
 
 export function webProviderInputToText(input: unknown): string {

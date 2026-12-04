@@ -29,3 +29,11 @@ export class ProviderFailure extends TokenFreeError {
     super("PROVIDER_FAILURE", message, details);
   }
 }
+
+export function browserAttentionReason(error: unknown): string | undefined {
+  if (!(error instanceof ProviderFailure) || error.rateLimited || error.transient) return;
+  const reason = error.details?.reason;
+  if (reason === "browser_attention_required" || reason === "human_verification_required" || reason === "captcha_required"
+    || reason === "auth_required" || reason === "auth_unconfirmed"
+    || reason === "cdp_tab_missing" || reason === "cdp_tab_ambiguous") return reason;
+}

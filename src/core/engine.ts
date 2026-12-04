@@ -1,4 +1,4 @@
-import { ProviderFailure, TokenFreeError } from "./errors";
+import { browserAttentionReason, ProviderFailure, TokenFreeError } from "./errors";
 import { withoutImageBlocks } from "./media-input";
 import type { ProviderExecutionContext, ProviderRequest, ProviderResult, RouteRequirements } from "./types";
 import type { AdaptiveRouter } from "./router";
@@ -82,7 +82,18 @@ export class TokenFreeEngine {
         this.state.observe(candidate.providerId, candidate.modelId, candidate.family, context.agentId, false, latencyMs);
         const message = error instanceof Error ? error.message : String(error);
         const errorCode = error instanceof TokenFreeError ? error.code : error instanceof ProviderFailure ? "PROVIDER_FAILURE" : "UNKNOWN_FAILURE";
-        console.warn(`[router-web] provider failure provider=${candidate.providerId} model=${candidate.modelId} latencyMs=${latencyMs} code=${errorCode}`);
+        const attention = browserAttentionReason(error);
+        const stage = attention ? "browser_attention"
+          : error instanceof ProviderFailure && message.startsWith("Local tool planner ") ? "tool_planner"
+          : "provider";
+        console.warn(`[router-web] provider failure provider=${candidate.providerId} model=${candidate.modelId} latencyMs=${latencyMs} code=${errorCode} stage=${stage} requiresTools=${requirements.requiresTools === true}`);
+        if (attention && requirements.preferredProviderId) {
+          throw new TokenFreeError(
+            "PROVIDER_BROWSER_ATTENTION_REQUIRED",
+            "The selected Web provider requires attention in the dedicated browser.",
+            { providerId: candidate.providerId, reason: attention },
+          );
+        }
         failures.push({ providerId: candidate.providerId, message, error });
         // A submitted Web turn may already have executed tools. Trying another
         // route would replay it; preserve the ambiguity for the caller to reconcile.

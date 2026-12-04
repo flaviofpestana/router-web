@@ -388,3 +388,39 @@ O cadastro local explicava a divergência de catálogo: as declarações do prov
 - O terceiro retorno do Maritaca foi HTTP 500 em 39.794 ms (`5a5d762b-aaef-4ccb-a897-26e1dfc3dc4a`). A chamada direta de Copilot foi HTTP 500 em 48.337 ms (`1e30c2c7-20a2-4ef2-95ca-aa3edd4edf37`). As duas rotas chegaram ao adaptador nessa passagem.
 - Outro ensaio de `auto` comprovou fallback real de `chatgpt-web` para `gemini-web`, que respondeu HTTP 200 em 364.329 ms (`bafe26a4-3851-4670-b4dd-c1f46215ae79`). O cliente já havia expirado quando a resposta foi registrada.
 - O ensaio de Poe pelo executor reduzido expirou no cliente. Recibos do Router até o fechamento da rodada: 10881606-88a9-4b7a-9a9e-664c1cf6c32d (HTTP 500, 20984 ms), 93acc91f-66bc-49f6-8336-4932add12983 (HTTP 500, 21549 ms), 47b92667-85cd-44a9-81d6-c1bbf50880b0 (HTTP 500, 19926 ms), 240863e6-9845-4711-ae54-c341471d19ea (HTTP 500, 20685 ms), 22f0e4f9-7c07-425b-98e7-02f6bd0e3f18 (HTTP 500, 19881 ms).
+
+## Incidentes recorrentes do Telegram e recuperação de rotas Web
+
+Em 03/12, o Gateway registrou `ROUTER_ALL_ROUTES_FAILED` e repetiu a rota explícita `claude-web`. Havia 500 às 10:26 e 18:03–18:04. Às 10:31, o primeiro 500 foi seguido de três 409 `ROUTER_NO_ELIGIBLE_ROUTE`, compatíveis com o disjuntor, e de outro 500 quando a seleção voltou a ser tentada. A compactação `safeguard` encerrou com resumo degradado às 10:31 e 17:44. Os recibos do sumarizador Gemini registraram 200; o aviso de qualidade e as falhas de inferência seguiram caminhos distintos.
+
+| Hora local | Modelo | HTTP | requestId |
+| --- | --- | ---: | --- |
+| 03/12 10:26:06 | Claude | 500 | `5663d1ba-7ae3-4faf-af6a-9834681d6f58` |
+| 03/12 10:26:08 | Claude | 500 | `d7b95fa0-1a6b-46a8-a3c4-ccd788a15959` |
+| 03/12 10:31:47 | Claude | 500 | `f387488f-14b2-42d6-b811-07c3f7a26c40` |
+| 03/12 10:31:51 | Claude | 409 | `9bf78e03-4c46-4106-bec9-19314fb276bf` |
+| 03/12 18:03:51 | Claude | 500 | `e9158e06-bb95-4601-8b0b-a6e8eac35efe` |
+| 03/12 18:04:01 | Claude | 500 | `bcce3327-99cf-42cc-a7d0-0e5bb5880dbf` |
+
+Em 04/12 a reprodução com o canal Telegram numa sessão de teste do Gateway devolveu 500 em `claude-web` (`04a5c2ad-7a5b-459b-9bc8-3ee53fdadd5d`, 26.725 ms e `b9ac102e-6180-42ec-be22-2a3086436ca5`, 15.638 ms). Um ensaio direto com formato sintético comparável retornou SSE HTTP 200 até `response.completed` em Claude (`442d4f84-a446-4cb6-92e1-ba2de90df53b`) e Grok (`8c9903dc-98a1-466a-b5c3-5335385a826d`). O código de alto nível foi preservado no Gateway, mas o motivo específico do adaptador para os 500 originais segue indeterminado. A verificação do Téo por delegação excedeu seu prazo. A investigação prosseguiu pelos recibos diretos.
+
+O teste de regressão mostrou que uma condição explícita de atenção no navegador (por exemplo, verificação humana) virava HTTP 500 e era contada no disjuntor. A correção responde HTTP 409 para rotas explicitamente selecionadas, com motivo em enumeração fechada e `requestId`. O disjuntor deixa de contar essas condições, portanto a primeira requisição após a sessão estar pronta pode prosseguir. As rotas automáticas mantêm o fallback seguro. A seleção explícita permanece vinculada ao provedor selecionado. A automação continua bloqueada onde houver exigência de verificação manual.
+
+Recarreguei o Router Web na porta 17844 após o teste. `/health` respondeu HTTP 200. O Gateway e o Router listaram os mesmos 24 IDs, e `openclaw config validate` passou. A configuração do OpenClaw não precisou de outro ajuste nesta rodada.
+
+O teste de intenção reproduziu outro defeito com os formatos de metadados de entrada do Telegram emitidos pelo OpenClaw. Um `message_id` no bloco JSON ou nomes de ferramentas no rodapé `Context: ⟦openclaw:ctx⟧` podiam encaminhar uma saudação ao planejador de ferramentas. A expressão “sem usar ferramentas” também acionava o reconhecimento do verbo afirmativo. A correção exclui os blocos de metadados do texto humano usado para decidir a rota e trata essa negação sem suprimir pedidos explícitos. O teste falhou antes da alteração e passou depois. As falhas de provedor agora têm classificação de etapa no journal, sem incluir mensagens privadas.
+
+Validação técnica da rodada: typecheck limpo, 252 testes em 30 arquivos e pacotes standalone Windows e Linux com 4/4 checksums em cada alvo.
+
+O journal correlacionou a reprodução com `stage=tool_planner` e `requiresTools=true`. O Gateway não exigia ferramenta no payload. O turno recebido tinha um bloco estruturado antes da saudação. A última correção cobre a saudação enquadrada por título e bloco JSON, inclusive quando a cerca não declara uma linguagem. Um pedido explícito de ferramenta continua sendo respeitado.
+
+| Reteste com “Oi” em sessão de teste do canal Telegram | Gateway | HTTP | requestId | Latência no Router |
+| --- | --- | ---: | --- | ---: |
+| `claude-web` | Resposta final recebida | 200 | `6bffbdf6-342a-4228-a294-f464f0d8811c` | 39.641 ms |
+| `grok-web` | Resposta final recebida | 200 | `2f26d84f-99b9-40ce-aaab-3c78919e06f9` | 49.698 ms |
+
+Os dois ensaios usaram sessões novas com o canal Telegram no Gateway, sem publicação no grupo. Nenhum gerou ferramenta. No ensaio da rota Amazônia via endpoint compatível com OpenClaw, a falta da aba dedicada retornou HTTP 409, `PROVIDER_BROWSER_ATTENTION_REQUIRED` e `cdp_tab_missing` (`cfb048d5-c20c-4a88-9f49-4b0955b8c16b`). O perfil integral do Téo continuou barrando Mistral no precheck de contexto.
+
+Os probes dos novos provedores nessa rodada registraram HTTP 409 em Mistral (`348ac68a-b86e-48af-9aaa-a862902398d0`), Copilot (`256e8512-8aff-4667-8923-9c95021734c1`), Maritaca (`60957fd0-0f13-4e58-a4ca-12dd31d474bf`) e Poe (`5dbfb805-cc19-4a67-bec3-84898c0853ec`). O cliente do probe de Poe expirou antes do recibo do Router. Os probes confirmam indisponibilidade nessa rodada e não homologam inferência. Nenhum desafio foi contornado.
+
+O ensaio de `auto` pelo Gateway expirou no cliente aos 190 s, sem recibo de conclusão na janela adicional observada. A latência de `auto` permanece pendente. O ajuste não alterou sua ordem de fallback.

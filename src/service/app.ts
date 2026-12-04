@@ -640,7 +640,8 @@ export function createTokenFreeApp(options: {
           : code === "AGENT_PAYLOAD_TOO_LARGE" ? 413
           : code === "AGENT_INVALID_REQUEST" || code === "AGENT_UNKNOWN_MODEL" || code === "ROUTER_SELECTED_ROUTE_INCOMPATIBLE"
           ? 400
-          : code === "ROUTER_NO_ELIGIBLE_ROUTE" || code === "PROVIDER_POST_DISPATCH_AMBIGUITY" ? 409 : 500;
+          : code === "ROUTER_NO_ELIGIBLE_ROUTE" || code === "PROVIDER_POST_DISPATCH_AMBIGUITY"
+            || code === "PROVIDER_BROWSER_ATTENTION_REQUIRED" ? 409 : 500;
         const details = error instanceof TokenFreeError ? error.details : undefined;
         if (requestBodyForError) {
           const input = requestBodyForError.input;
@@ -665,7 +666,9 @@ export function createTokenFreeApp(options: {
             ].join(";");
           });
           console.warn("[router-web] request failed", JSON.stringify({
+            requestId,
             code,
+            ...(code === "PROVIDER_BROWSER_ATTENTION_REQUIRED" ? { reason: details?.reason } : {}),
             status,
             model: typeof requestBodyForError.model === "string" ? requestBodyForError.model : undefined,
             keys: Object.keys(requestBodyForError).sort(),
@@ -719,12 +722,20 @@ export function requestNeedsTools(
   // Protocol-level function_call_output continuations are handled by the
   // caller before routing.
   const humanTurns = humanUserTexts(input);
-  // A fenced Markdown attachment is reference material, not a command
+  // Fenced Markdown and JSON are reference material, not a command
   // request. Preserve it in the model input and exclude it from intent checks.
-  const withoutMarkdown = (text: string) =>
-    text.replace(/^[ \t]*```(?:markdown|md)[ \t]*\r?\n[\s\S]*?^[ \t]*```[ \t]*\r?$/gim, "");
-  const current = withoutMarkdown(humanTurns.at(-1) ?? "");
-  const previous = withoutMarkdown(humanTurns.at(-2) ?? "");
+  const withoutReferenceBlocks = (text: string) =>
+    text.replace(/^[ \t]*```(?:markdown|md|json)[ \t]*\r?\n[\s\S]*?^[ \t]*```[ \t]*\r?$/gim, "");
+  const current = withoutReferenceBlocks(humanTurns.at(-1) ?? "")
+    .replace(/\b(?:sem|não|nao)\s+(?:usar?|utilizar?|chamar?|acionar?)\s+(?:as?\s+)?ferramentas?\b/giu, "");
+  const previous = withoutReferenceBlocks(humanTurns.at(-2) ?? "");
+  // An inbound envelope may label its JSON as an ordinary fenced block.
+  // A title plus reference JSON and a bare greeting do not ask for a tool.
+  const framedGreeting = /^[ \t]*([^\r\n]+)[ \t]*\r?\n[ \t]*\x60{3}(?:json)?[ \t]*\r?\n\s*\{[\s\S]*?\}\s*\r?\n[ \t]*\x60{3}[ \t]*\r?\n\s*(?:oi|ol[aá]|bom dia|boa tarde|boa noite)[!?.\s]*$/iu
+    .exec(humanTurns.at(-1) ?? "");
+  if (framedGreeting && !/\b(?:execute|executar|rode|rodar|run|use|usar|chame|chamar|call)\b/i.test(framedGreeting[1]!)) {
+    return false;
+  }
   if (hasToolCatalog) {
     const toolNames = (body.tools as unknown[])
       .map((tool) => tool && typeof tool === "object" ? String((tool as Record<string, unknown>).name ?? "") : "")

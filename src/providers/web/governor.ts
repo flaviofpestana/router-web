@@ -1,4 +1,4 @@
-import { ProviderFailure, TokenFreeError } from "../../core/errors";
+import { browserAttentionReason, ProviderFailure, TokenFreeError } from "../../core/errors";
 import type { StateRepository } from "../../storage/state";
 
 type QueueState = { tail: Promise<void>; lastStartMs: number; failures: number };
@@ -57,6 +57,7 @@ export class WebSafetyGovernor {
           current.failures = 0;
           return result;
         } catch (error) {
+          if (browserAttentionReason(error)) throw error;
           current.failures += 1;
           const providerError = error instanceof ProviderFailure ? error : undefined;
           if (providerError?.rateLimited) {

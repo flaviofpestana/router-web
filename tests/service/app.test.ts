@@ -4,6 +4,9 @@ import { createTokenFreeApp, requestNeedsTools } from "../../src/service/app";
 import { FakeProvider } from "../helpers/fake-provider";
 import type { ProviderExecutionContext, ProviderRequest } from "../../src/core/types";
 import { ProviderFailure, TokenFreeError } from "../../src/core/errors";
+import { WebSafetyGovernor } from "../../src/providers/web/governor";
+import { TokenFreeDb } from "../../src/storage/db";
+import { StateRepository } from "../../src/storage/state";
 
 test("optional bearer authentication protects model enumeration, diagnostics and inference", async () => {
   const app = createTokenFreeApp({ apiToken: "test-secret" });
@@ -1197,3 +1200,55 @@ test("deep provider health probe returns live results and leaves no stray timeou
   await new Promise((resolve) => setTimeout(resolve, 16_000));
   app.close();
 }, 25_000);
+
+test("explicit browser attention returns a sanitized conflict without opening a circuit", async () => {
+  const registry = new ProviderRegistry();
+  const provider = new FakeProvider("grok-web", "web", "grok-web");
+  let blocked = true;
+  provider.run = async () => {
+    if (blocked) throw new ProviderFailure("private adapter detail", false, false, {
+      reason: "captcha_required",
+      url: "https://example.invalid/private-conversation",
+    });
+    return { output: "Olá" };
+  };
+  registry.register(provider);
+  const db = new TokenFreeDb();
+  const governor = new WebSafetyGovernor(new StateRepository(db), { spacingMs: 0, circuitFailures: 1 });
+  const app = createTokenFreeApp({ registry, governor });
+  try {
+    const send = () => app.fetch(new Request("http://router-web/openclaw/v1/responses", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ model: "grok-web", input: "Oi" }),
+    }));
+    const response = await send();
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: {
+      code: "PROVIDER_BROWSER_ATTENTION_REQUIRED",
+      message: "The selected Web provider requires attention in the dedicated browser.",
+      details: { providerId: "grok-web", reason: "captcha_required" },
+    } });
+    blocked = false;
+    expect((await send()).status).toBe(200);
+  } finally {
+    app.close();
+    db.close();
+  }
+});
+
+test("Telegram metadata and tool opt-outs do not turn a greeting into local tool planning", () => {
+  const tools = [{ type: "function", name: "message" }, { type: "function", name: "exec" }];
+  for (const header of ["Conversation info: ⟦openclaw:ctx⟧", "Conversation info (untrusted metadata):"]) {
+    const envelope = [header, "```json", '{"message_id":"fixture","topic":"exec"}', "```", "", "Oi"].join("\n");
+    expect(requestNeedsTools({ tools }, [{ role: "user", content: envelope }], {})).toBe(false);
+  }
+  const structured = ["Channel annotation:", "\x60\x60\x60json", '{"message_id":"fixture","event":"exec"}', "\x60\x60\x60", "", "Oi"].join("\n");
+  expect(requestNeedsTools({ tools }, [{ role: "user", content: structured }], {})).toBe(false);
+  const wrappedGreeting = ["Message (untrusted envelope):", "\x60\x60\x60", '{"message_id":"fixture","exec":"metadata"}', "\x60\x60\x60", "", "Oi"].join("\n");
+  expect(requestNeedsTools({ tools }, [{ role: "user", content: wrappedGreeting }], {})).toBe(false);
+  expect(requestNeedsTools({ tools, tool_choice: "required" }, [{ role: "user", content: wrappedGreeting }], {})).toBe(true);
+  const suffix = "Oi\n\nContext: ⟦openclaw:ctx⟧\nmessage transport has exec available";
+  expect(requestNeedsTools({ tools }, [{ role: "user", content: suffix }], {})).toBe(false);
+  expect(requestNeedsTools({ tools }, [{ role: "user", content: "Oi, responda sem usar ferramentas." }], {})).toBe(false);
+  expect(requestNeedsTools({ tools }, [{ role: "user", content: "Use a ferramenta exec para consultar a versão." }], {})).toBe(true);
+});
