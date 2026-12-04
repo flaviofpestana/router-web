@@ -40,6 +40,6 @@
 ## Pendências imediatas
 
 - Validar visualmente o popup de idade do Qwen após inatividade.
-- Alinhar o cadastro de modelos do OpenClaw ao catálogo do Router e repetir a bateria após recuperar as sessões bloqueadas.
+- Catálogo OpenClaw alinhado aos 24 IDs do Router. Pendente: resposta rápida em auto e uso dos novos modelos no perfil integral do Téo; Maritaca falhou no precheck de contexto.
 - Validar `/compact` em sessão de teste. O sumarizador `router-web/gemini-web` passou em ensaio sintético.
 - Definir o repositório GitHub privado, autorizar o primeiro push e confirmar o CI. A árvore local de release inclui a licença MIT e passou no Gitleaks.

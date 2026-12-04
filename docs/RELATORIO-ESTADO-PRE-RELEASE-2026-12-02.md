@@ -496,3 +496,30 @@ Após a correção, o MiMo divergiu no total do catálogo (T2), e a Amazônia IA
 Validação com 250/250 testes em 30 arquivos, typecheck aprovado e pacotes standalone Windows x64 e Linux x64 com 4/4 checksums por alvo.
 
 A [matriz por ID e os recibos sanitizados](VALIDACAO-AO-VIVO.md#bateria-com-nota-markdown-e-seis-turnos--04122026) registram HTTP, causa, `requestId` e latência.
+
+## Incidente no Telegram e catálogo do OpenClaw
+
+Os horários da tabela estão em America/Sao_Paulo, em 04/12/2026. O Router concluiu as quatro requisições com HTTP 500, sem provedor final ou fallback registrado. O OpenClaw classificou os retornos como `server_error`, repetiu cada rota e encerrou o candidato selecionado.
+
+| Hora | Modelo recebido | HTTP | Latência | requestId |
+| --- | --- | ---: | ---: | --- |
+| 00:43:27 | `claude-web` | 500 | 18.025 ms | `a6d4347f-0a07-45c8-affa-cb5fbd9b2096` |
+| 00:43:42 | `claude-web` | 500 | 13.185 ms | `1ccd1a10-eb7d-4c30-9306-b2335c34f7f1` |
+| 00:45:11 | `grok-web` | 500 | 12.948 ms | `2645a4ab-6253-452d-beb9-147586b296ec` |
+| 00:45:25 | `grok-web` | 500 | 12.827 ms | `c4f7919c-3082-4631-95e2-1b90cd7740f3` |
+
+O primeiro incidente chegou como seleção explícita de Claude, portanto a seleção automática do Router não foi acionada. A segunda rota também era explícita. Os recibos confirmam a chegada ao Router e o erro HTTP devolvido ao Gateway. O detalhe interno que gerou o 500 em cada adaptador não foi preservado nesses registros. Não há evidência suficiente para atribuí-lo a cooldown, verificação externa, pane CDP ou perda de conexão com o Gateway.
+
+O cadastro local explicava a divergência de catálogo: as declarações do provider e a lista de modelos permitidos continham 19 IDs. Após backup privado com data, o catálogo foi alinhado aos 24 IDs de `/v1/models` e a lista permitida correspondente foi atualizada. Saiu `groq-web`. Entraram `amazonia-web`, `maritaca-web`, `poe-web`, `copilot-web`, `mistral-web` e `llama-cpp` (texto local). CLI e Gateway devolveram os mesmos 24 IDs após a reinicialização controlada. `openclaw config validate` passou. A porta 17844 em loopback, o modelo padrão configurado, a rota `auto` e a compactação `safeguard` permanecem em vigor.
+
+### Revalidação
+
+- No teste pelo Gateway, `auto` chegou ao Router. O Router devolveu HTTP 200 via `chatgpt-web`, sem fallback, em 231.955 ms (`acf1e400-2d7b-4653-9779-c10732ae5f2a`). O cliente expirou antes de confirmar a resposta final. Esse HTTP 200 continha uma solicitação de ferramenta, portanto o teste conversacional ponta a ponta ficou incompleto.
+- Uma chamada curta direta por `/openclaw/v1/responses` em `claude-web` retornou HTTP 200 em 65.023 ms (`d0268c97-7867-488a-bce7-76ee99c1a74d`). Esse reteste confirma recuperação no momento da chamada.
+- Com o perfil integral do Téo, `maritaca-web` foi barrado pelo precheck de contexto do OpenClaw antes de emitir uma requisição ao Router. A rota está cadastrada com a janela de 16.000 tokens declarada pelo adaptador. O ensaio em `copilot-web` também terminou antes de gerar recibo HTTP. A janela anunciada e a compactação global foram preservadas.
+- O código já pula rotas indisponíveis na seleção automática e tenta alternativas quando o erro permite reenvio seguro. A seleção explícita mantém o provedor pedido. A suíte completa passou com 250 testes em 30 arquivos e `typecheck` OK. Esta rodada alterou configuração operacional e documentação.
+- O reteste direto de `grok-web` também retornou HTTP 200, em 75.142 ms (`33fe71c8-b179-4158-9a37-0b853bb5e3d9`). A causa interna do incidente histórico segue indeterminada.
+- Com um perfil isolado reduzido, o OpenClaw passou pelo precheck e chamou `maritaca-web`. O Router devolveu dois HTTP 500, classificados como `PROVIDER_FAILURE` na rota explícita, em 69.037 ms (`d2a0e1b4-54ee-4a1b-99a0-6bef26cc54b7`) e 51.255 ms (`e697c5b2-2c05-4229-8fa0-17c59fe8e927`).
+- O terceiro retorno do Maritaca foi HTTP 500 em 39.794 ms (`5a5d762b-aaef-4ccb-a897-26e1dfc3dc4a`). A chamada direta de Copilot foi HTTP 500 em 48.337 ms (`1e30c2c7-20a2-4ef2-95ca-aa3edd4edf37`). As duas rotas chegaram ao adaptador nessa passagem.
+- Outro ensaio de `auto` comprovou fallback real de `chatgpt-web` para `gemini-web`, que respondeu HTTP 200 em 364.329 ms (`bafe26a4-3851-4670-b4dd-c1f46215ae79`). O cliente já havia expirado quando a resposta foi registrada.
+- O ensaio de Poe pelo executor reduzido expirou no cliente. Recibos do Router até o fechamento da rodada: 10881606-88a9-4b7a-9a9e-664c1cf6c32d (HTTP 500, 20984 ms), 93acc91f-66bc-49f6-8336-4932add12983 (HTTP 500, 21549 ms), 47b92667-85cd-44a9-81d6-c1bbf50880b0 (HTTP 500, 19926 ms), 240863e6-9845-4711-ae54-c341471d19ea (HTTP 500, 20685 ms), 22f0e4f9-7c07-425b-98e7-02f6bd0e3f18 (HTTP 500, 19881 ms).
