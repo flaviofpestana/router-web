@@ -2,6 +2,7 @@ import { ProviderFailure } from "../../core/errors";
 import type { ProviderExecutionContext, ProviderRequest, ProviderResult } from "../../core/types";
 import {
   compactWebToolCatalog,
+  isLocalIpQuestion,
   latestHumanUserText,
   parseWebToolCall,
   type ToolDefinition,
@@ -96,6 +97,31 @@ export function selectPlannerToolCandidates(
     .sort((a, b) => b.score - a.score || a.index - b.index)
     .slice(0, maxCandidates)
     .map(({ tool }) => tool);
+}
+
+const EXACT_EXTERNAL_RESULT = "Return only the exact external result supplied by the local application. Add no label, explanation, interpretation, Markdown, prefix, or suffix.";
+
+function deterministicLocalIp(
+  request: ProviderRequest,
+  context: ProviderExecutionContext,
+): ProviderResult | undefined {
+  if (request.metadata?.continuation === true
+    || !isLocalIpQuestion(latestHumanUserText(request.input) ?? "")
+    || !compactWebToolCatalog(request.tools).some((tool) => tool.name === "exec")) return;
+  const node = requestedNode(request);
+  const platform = node ? pairedNodePlatforms.get(node) : undefined;
+  if (node && !platform) {
+    throw new ProviderFailure("The requested node's shell is unknown for automatic IP inspection", false, false);
+  }
+  const command = platform?.shell === "Windows/PowerShell"
+    ? 'powershell.exe -NoProfile -NonInteractive -Command "Get-NetIPAddress -AddressFamily IPv4 -AddressState Preferred | Where-Object IPAddress -ne \'' + "127.0.0.1' | Select-Object -ExpandProperty IPAddress\""
+    : "hostname -I";
+  return parseWebToolCall(
+    JSON.stringify({ name: "exec", arguments: execArguments(command, request) }),
+    request.tools,
+    context,
+    { allowBareJson: true },
+  );
 }
 
 function deterministicHostname(
@@ -245,7 +271,7 @@ export class HostToolPlanner {
     this.finalInstructions.set(
       taskId,
       exactResultOnly
-        ? "Return only the exact external result supplied by the local application. Add no label, explanation, interpretation, Markdown, prefix, or suffix."
+        ? EXACT_EXTERNAL_RESULT
         : requestedResponse
           ?? "Answer the user's request using only the actual external result supplied by the local application. Do not claim that any additional operation ran.",
     );
@@ -270,6 +296,11 @@ export class HostToolPlanner {
     if (explicitExec) {
       this.rememberSingleToolFinalInstruction(context.taskId, transcript);
       return explicitExec;
+    }
+    const localIp = hasExternalResult ? undefined : deterministicLocalIp(request, context);
+    if (localIp) {
+      this.finalInstructions.set(context.taskId, EXACT_EXTERNAL_RESULT);
+      return localIp;
     }
     const hostname = deterministicHostname(transcript, candidates, request, context);
     if (hostname) {

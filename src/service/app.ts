@@ -12,7 +12,7 @@ import { responsesBodyFromChatCompletions, chatCompletionsResponseFromResponses,
 import { TokenFreeError } from "../core/errors";
 import { nativeResponse, nativeResponseStream } from "./native-response";
 import { withoutImageBlocks } from "../core/media-input";
-import { extractWebAgentIdentity, webHumanTurnText } from "../providers/web/tool-bridge";
+import { extractWebAgentIdentity, isLocalIpQuestion, webHumanTurnText } from "../providers/web/tool-bridge";
 import { formatRouterRequestAudit, requestIdFor, toolExecutionSummary, withRequestId, type ToolExecutionSummary } from "./observability";
 import { RouterAuditLog } from "./audit-log";
 import { ProviderDiagnostics, type CdpInspector } from "./provider-diagnostics";
@@ -729,6 +729,10 @@ export function requestNeedsTools(
   const current = withoutReferenceBlocks(humanTurns.at(-1) ?? "")
     .replace(/\b(?:sem|não|nao)\s+(?:usar?|utilizar?|chamar?|acionar?)\s+(?:as?\s+)?ferramentas?\b/giu, "");
   const previous = withoutReferenceBlocks(humanTurns.at(-2) ?? "");
+  const commandStatusQuestion = /^(?:voc[eê]\s+)?(?:n[aã]o\s+)?(?:(?:est[aá]\s+)?conseguindo|conseguiu|consegue)\s+executar\s+(?:(?:o|os)\s+)?comandos?(?:\s+(?:acima|anterior(?:es)?))?\s*\?$/iu;
+  if (commandStatusQuestion.test(current.trim())) return false;
+  if (hasToolCatalog && isLocalIpQuestion(current)
+    && (body.tools as Array<{ name?: unknown } | null>).some((tool) => tool?.name === "exec")) return true;
   // An inbound envelope may label its JSON as an ordinary fenced block.
   // A title plus reference JSON and a bare greeting do not ask for a tool.
   const framedGreeting = /^[ \t]*([^\r\n]+)[ \t]*\r?\n[ \t]*\x60{3}(?:json)?[ \t]*\r?\n\s*\{[\s\S]*?\}\s*\r?\n[ \t]*\x60{3}[ \t]*\r?\n\s*(?:oi|ol[aá]|bom dia|boa tarde|boa noite)[!?.\s]*$/iu

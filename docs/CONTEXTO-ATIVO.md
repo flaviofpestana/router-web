@@ -3,7 +3,7 @@
 ## Estado do sistema
 
 - Serviço local em `127.0.0.1:17844`, `/health` HTTP 200. Catálogo com 24 IDs, incluindo `auto`.
-- Auditoria de 04/12/2026: typecheck OK, 254/254 testes; bridge standalone Windows/Linux com 4/4 checksums por alvo.
+- Auditoria de 04/12/2026: typecheck OK, 258/258 testes; bridge standalone Windows/Linux com 4/4 checksums por alvo.
 - Estados abaixo representam a última evidência documentada. A disponibilidade Web depende da sessão do Chrome dedicado.
 - Bateria de 04/12/2026: 22 IDs passaram no schema e nos dois planos de nó, 17 passaram nos seis turnos. Os recibos físicos dos dois nós e a matriz por ID estão em `docs/VALIDACAO-AO-VIVO.md`.
 
@@ -37,6 +37,7 @@
 - Usar sessão autenticada existente. Parar diante de login ou CAPTCHA.
 - Omitir prompts, respostas privadas, credenciais, URLs de sessão e caminhos de perfil. Sem push automático.
 - Metadados de entrada do Telegram não contam como pedido de ferramenta. Atenção manual em rota explícita retorna 409 sem abrir disjuntor. Timeout após envio confirmado encerra a tentativa sem reenvio.
+- Consulta de IP local usa exec somente leitura. Acompanhamento sobre um comando anterior não dispara nova execução.
 
 ## Pendências imediatas
 

@@ -366,3 +366,24 @@ test("local planner rejects a function outside its candidate set", async () => {
     tools,
   }, context)).rejects.toThrow("unavailable candidate");
 });
+
+test.each([
+  ["Qual o endereço de ip dessa máquina?", null, "hostname -I"],
+  ["Qual o endereço de IP do PC-ATENDIMENTO?", "PC-ATENDIMENTO", "hostname -I"],
+  ["Qual o endereço de IP do PC-CASA?", "PC-CASA", "Get-NetIPAddress"],
+])("local IP lookup emits a read-only exec for %s without asking another model", async (text, node, command) => {
+  const planner = new HostToolPlanner({ model: "test", fetch: async () => { throw Error("unexpected inference"); } });
+  const result = await planner.plan({
+    input: [{ role: "user", content: text }],
+    tools: [{ name: "exec", parameters: { type: "object", properties: {
+      command: { type: "string" }, host: { enum: ["node", "gateway"] }, node: { type: "string" },
+    }, required: ["command"] } }],
+  }, context);
+  const call = (result?.output as { output: { name: string; arguments: string }[] }).output[0]!;
+  expect(call.name).toBe("exec");
+  const args = JSON.parse(call.arguments);
+  expect(args.command).toContain(command);
+  if (node) expect(args).toMatchObject({ host: "node", node });
+  else expect(args).toEqual({ command });
+  expect(planner.takeFinalInstruction(context.taskId)).toContain("Return only the exact external result");
+});

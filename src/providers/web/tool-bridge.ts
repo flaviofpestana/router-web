@@ -356,6 +356,12 @@ function claudeResponseTranscript(input: unknown): string {
   return transcript.join("\n\n");
 }
 
+export function isLocalIpQuestion(text: string): boolean {
+  return /\b(?:endere[cç]o\s+(?:de\s+)?ip|ip)\b/i.test(text)
+    && /\b(?:d[aeo]s?t[ae]|dess[ae]|d[ao]|deste|desse|n[aeo])\s+(?:m[aá]quina|computador|host|sistema|pc\b)|\bPC-[a-z0-9]+(?:-[a-z0-9]+)*\b/i.test(text)
+    && !/\b(?:p[uú]blico|externo|site|dom[ií]nio)\b/i.test(text);
+}
+
 export function latestHumanUserText(input: unknown): string | undefined {
   if (typeof input === "string") return webHumanTurnText(input);
   if (!Array.isArray(input)) return;

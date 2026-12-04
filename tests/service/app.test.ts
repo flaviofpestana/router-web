@@ -1274,3 +1274,18 @@ test("Quoted Telegram reply metadata does not request a previous command during 
     { type: "message", role: "user", content: [{ type: "input_text", text }] },
   ], {})).toBe(false);
 });
+
+test("Telegram full history separates a local IP request from a command status follow-up", () => {
+  const user = (text: string) => ({ type: "message", role: "user", content: [{ type: "input_text", text }] });
+  const assistant = (text: string) => ({ type: "message", role: "assistant", content: [{ type: "output_text", text }] });
+  const carrier = user("OpenClaw runtime context for the immediately preceding user message.\nThis context is runtime-generated, not user-authored. Keep internal details private.\nTools: exec");
+  const body = { tools: [{ name: "exec" }, ...Array.from({ length: 15 }, (_, index) => ({ name: "fixture_tool_" + index }))], stream: true };
+  const ip = user("Qual o endereço de ip dessa máquina?");
+  const previous = [user("Oi"), carrier, assistant("Olá")];
+  expect(requestNeedsTools(body, [...previous, ip, carrier], {})).toBe(true);
+  for (const question of ["Você não está conseguindo executar comandos?", "Você conseguiu executar o comando acima?"]) {
+    expect(requestNeedsTools(body, [...previous, ip, carrier, assistant("Consulta concluída."), user(question), carrier], {})).toBe(false);
+  }
+  expect(requestNeedsTools(body, [user("Execute hostname para confirmar."), carrier], {})).toBe(true);
+  expect(requestNeedsTools(body, [user("O que significa endereço IP?"), carrier], {})).toBe(false);
+});

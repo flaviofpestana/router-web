@@ -584,3 +584,31 @@ Validação técnica: `typecheck` limpo, 254 testes aprovados em 30 arquivos, 4/
 O classificador de falhas da versão instalada do OpenClaw confirmou `terminal=true`, `retryable=false` e `fallback=false` para `PROVIDER_POST_DISPATCH_AMBIGUITY`. Um ensaio isolado completo com servidor HTTP sintético excedeu seu prazo e não foi usado como evidência de conclusão ponta a ponta.
 
 Reteste ao vivo após a recarga: uma chamada com “Oi” pelo Gateway em sessão isolada do canal Telegram terminou em HTTP 409, `PROVIDER_POST_DISPATCH_AMBIGUITY`, com um único recibo Grok e sem fallback ou ferramenta (`6e88c137-95fb-47dc-b038-4bcaf8ef1b8d`, 166.613 ms incluindo preparação e fila). A requisição de controle pelo endpoint `/openclaw/v1/responses` devolveu HTTP 200 com conteúdo de resposta pela rota Grok (`cb81055a-c68d-4a95-84d9-7b9c67a6c0d3`, 41.934 ms). O ensaio do Gateway confirmou o encerramento sem reenvio. A entrega de uma resposta bem-sucedida no grupo real ainda não foi confirmada.
+
+## Claude Web no Telegram em 04/12/2026 — IP local e acompanhamento
+
+Horários em America/Sao_Paulo. A auditoria cruzou o Router Web e o journal do Gateway. Os registros HTTP 500 se referem à rota explícita `claude-web` e à repetição do mesmo turno.
+
+| Conclusão | HTTP | Latência | requestId | Evidência |
+| --- | ---: | ---: | --- | --- |
+| 12:05:48 | 200 | 40.373 ms | `5c127b58-4ec9-4187-b41b-1e2aa4b03d15` | Saudação respondida, sem ferramenta |
+| 12:15:33 | 200 | 43.207 ms | `ed508408-71f0-4c20-babc-35c75aa7b2aa` | Consulta de IP encaminhada como texto, sem emissão de ferramenta |
+| 12:17:58 | 500 | 21.822 ms | `fb1f594c-e22d-4c2f-8571-fa42d2cd3232` | `ROUTER_ALL_ROUTES_FAILED`, planejador local |
+| 12:18:15 | 500 | 16.020 ms | `11b6d58e-97fa-443a-aa0e-5c1e07aef027` | Repetição pelo Gateway, mesma etapa de falha |
+
+O turno de acompanhamento chegou por SSE, com oito itens no histórico, incluindo seis registros com papel de usuário e dois de assistente, com 16 ferramentas e sem `previous_response_id`. O Router interpretou o verbo de uma pergunta sobre capacidade ou estado como ordem de execução. O journal registrou `stage=tool_planner` e `requiresTools=true` em ambas as falhas. O conteúdo completo do payload não foi persistido nos logs. O teste de regressão reconstruiu sua estrutura com conteúdo sintético.
+
+A consulta local de IP passa a acionar o contrato `exec` quando declarado. O planejador emite um comando fixo somente leitura e respeita o nó explícito. PC-CASA recebe PowerShell e PC-ATENDIMENTO recebe o comando do ambiente Linux/WSL2. O resultado desse `exec` pode ser devolvido diretamente à sessão na continuação. A pergunta de acompanhamento não aciona o planejador só por citar execução de comandos. Pedidos afirmativos e explícitos de execução continuam válidos. O Téo completou uma revisão interna da localização do planejador. Sua recomendação foi conferida contra o código.
+
+### Reteste de três turnos no Gateway
+
+Todos os turnos foram executados na mesma sessão isolada do canal Telegram, com `router-web/claude-web`, sem publicar no grupo real.
+
+| Turno | HTTP | Latência no Router | requestId | Ferramenta |
+| --- | ---: | ---: | --- | --- |
+| Saudação | 200 | 39.958 ms | `868fb1cf-0e01-4c0a-8f9a-6e3a70587d36` | Nenhuma |
+| Consulta de IP | 200 | 16.276 ms | `b258a155-c3f4-476a-9d28-f1ba259668f8` | Um `exec` solicitado |
+| Continuação da consulta | 200 | 16.076 ms | `72655416-a0a5-4ce4-9271-3835e77c36ca` | Um `exec` retornado, IPv4 presente no resultado final |
+| Acompanhamento | 200 | 40.661 ms | `fe7c0466-88bf-4781-9d65-c5b78bb0686f` | Histórico do `exec` anterior, nenhuma nova chamada |
+
+`/health` e `/health/providers` responderam 200. Gateway saudável, configuração válida, 24 IDs em paridade e `safeguard` ativo. `typecheck` aprovado, 258 testes em 30 arquivos e 4/4 checksums em Windows e Linux. O endereço retornado ficou fora da auditoria.
