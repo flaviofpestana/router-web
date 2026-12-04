@@ -787,3 +787,28 @@ O prazo do cliente por chamada foi de 325 s, sujeito ao transporte. Cada ID usou
 | retomada | `meta-web` | 200 | ok | `11f84cdb-d84d-473b-b8e4-693316b8c1a9` | 10703 |
 | retomada | `kimi-web` | 200 | ok | `2d871d11-772b-4a20-aef3-cd665b22ac1a` | 10654 |
 | reteste | `maritaca-web` | 200 | ok | `ce0eb14c-6ade-489f-a721-6faf152bd910` | — |
+
+## Grok no Telegram em 04/12/2026 — repetição após expiração
+
+Os eventos abaixo estão em America/Sao_Paulo. Em todas as falhas, a rota pedida foi `grok-web`, sem provedor final ou fallback registrado no Router.
+
+| Conclusão no Router | HTTP | Latência | requestId |
+| --- | ---: | ---: | --- |
+| 00:45:11 | 500 | 12.948 ms | `2645a4ab-6253-452d-beb9-147586b296ec` |
+| 00:45:25 | 500 | 12.827 ms | `c4f7919c-3082-4631-95e2-1b90cd7740f3` |
+| 10:16:55 | 500 | 22.240 ms | `7b37ab63-8c45-49d0-b8b3-715aa7eb4a8b` |
+| 10:17:12 | 500 | 15.685 ms | `040759d6-4401-4f77-8aca-47a15804deb3` |
+| 10:24:01 | 500 | 344.125 ms | `fe15fce1-09dc-4630-8628-8d6d25550c4a` |
+| 10:29:47 | 500 | 343.146 ms | `53d24098-dff0-49b2-ab9d-cd43115c1e7d` |
+
+Às 00:45, o Gateway repetiu a rota após `ROUTER_ALL_ROUTES_FAILED`. Os registros daquela janela classificaram o erro na fronteira HTTP e não preservaram a etapa interna do adaptador. Às 10:16–10:17, o journal registrou `stage=tool_planner` e `requiresTools=true` em ambos os 500. O grupo enviava uma transcrição maior antes de `/new` e `/reset`. O teste reproduziu como uma citação estruturada ou histórico de mensagens anexado ao turno podia contaminar a decisão de ferramenta. O parser agora retira metadados declarados e o histórico delimitado por linha em branco ao identificar o texto humano.
+
+O pedido feito às 10:18 passou com `requiresTools=false`. Foram duas tentativas seriadas do mesmo Grok, em torno de 5m44s e 5m43s. A etapa de provedor levou 328.690 ms e 327.582 ms. O adaptador configurável devolvia `PROVIDER_FAILURE` no timeout de geração mesmo depois de o navegador reconhecer o envio. Isso virou HTTP 500 e o OpenClaw tentou de novo. O teste do adaptador reproduziu esse caminho sem conexão externa.
+
+Após a correção, a expiração após envio reconhecido produz HTTP 409 com `PROVIDER_POST_DISPATCH_AMBIGUITY`. O Router interrompe a rota sem passar o mesmo turno para outro provedor. O prazo padrão de espera pela resposta ordinária nos adaptadores configuráveis passou a 120 s, configurável por variável de ambiente. A continuação de ferramentas mantém orçamento separado. Porta 17844 em loopback, seleção de `auto` e `safeguard` foram preservados. A análise delegada ao Téo pela rota interna foi concluída e conferida contra a implementação e o journal.
+
+Validação técnica: `typecheck` limpo, 254 testes aprovados em 30 arquivos, 4/4 checksums em Windows x64 e Linux x64, `/health` e `/health/providers` HTTP 200 e configuração do Gateway válida.
+
+O classificador de falhas da versão instalada do OpenClaw confirmou `terminal=true`, `retryable=false` e `fallback=false` para `PROVIDER_POST_DISPATCH_AMBIGUITY`. Um ensaio isolado completo com servidor HTTP sintético excedeu seu prazo e não foi usado como evidência de conclusão ponta a ponta.
+
+Reteste ao vivo após a recarga: uma chamada com “Oi” pelo Gateway em sessão isolada do canal Telegram terminou em HTTP 409, `PROVIDER_POST_DISPATCH_AMBIGUITY`, com um único recibo Grok e sem fallback ou ferramenta (`6e88c137-95fb-47dc-b038-4bcaf8ef1b8d`, 166.613 ms incluindo preparação e fila). A requisição de controle pelo endpoint `/openclaw/v1/responses` devolveu HTTP 200 com conteúdo de resposta pela rota Grok (`cb81055a-c68d-4a95-84d9-7b9c67a6c0d3`, 41.934 ms). O ensaio do Gateway confirmou o encerramento sem reenvio. A entrega de uma resposta bem-sucedida no grupo real ainda não foi confirmada.

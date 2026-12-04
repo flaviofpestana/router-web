@@ -707,10 +707,10 @@ export class ConfigurableWebAdapter implements ProviderAdapter {
 
       // A continuation is a new, serialized browser turn that asks the web
       // model to synthesize a result returned by the client executor. Give it
-      // its own bounded budget; the regular turn timeout remains unchanged.
+      // its own bounded budget independently of an ordinary browser turn.
       const responseTimeoutMs = continuation && externalResult !== undefined
         ? browserToolContinuationTimeoutMs()
-        : browserResponseTimeoutMs();
+        : browserResponseTimeoutMs(120_000);
       const deadline = Date.now() + responseTimeoutMs;
       let last = "";
       let stable = 0;
@@ -752,7 +752,11 @@ export class ConfigurableWebAdapter implements ProviderAdapter {
         else { last = current; stable = 0; }
         if (stable >= 2) return { output: { output_text: current }, metadata: { response_source: "browser", browser_provider: this.id } };
       }
-      throw new ProviderFailure(`${this.id} did not produce a stable response before timeout`, false, true);
+      throw new TokenFreeError(
+        "PROVIDER_POST_DISPATCH_AMBIGUITY",
+        "The browser accepted the request, but a final answer could not be confirmed. The request was not replayed.",
+        { providerId: this.id, phase: "response_wait", responseTimeoutMs },
+      );
     };
 
     const runTask = async () => {

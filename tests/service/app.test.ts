@@ -1252,3 +1252,25 @@ test("Telegram metadata and tool opt-outs do not turn a greeting into local tool
   expect(requestNeedsTools({ tools }, [{ role: "user", content: "Oi, responda sem usar ferramentas." }], {})).toBe(false);
   expect(requestNeedsTools({ tools }, [{ role: "user", content: "Use a ferramenta exec para consultar a versão." }], {})).toBe(true);
 });
+
+test("Quoted Telegram reply metadata does not request a previous command during a greeting", () => {
+  const text = [
+    "Conversation info: ⟦openclaw:ctx⟧",
+    "\x60\x60\x60json",
+    '{"message_id":"fixture"}',
+    "\x60\x60\x60",
+    "",
+    "Reply target of current user message: ⟦openclaw:ctx⟧",
+    "\x60\x60\x60json",
+    '{"body":"Execute hostname pelo terminal usando exec."}',
+    "\x60\x60\x60",
+    "",
+    "Chat history since last reply: ⟦openclaw:ctx⟧",
+    "Execute hostname pelo terminal usando exec.",
+    "",
+    "oi",
+  ].join("\n");
+  expect(requestNeedsTools({ tools: [{ type: "function", name: "exec" }] }, [
+    { type: "message", role: "user", content: [{ type: "input_text", text }] },
+  ], {})).toBe(false);
+});

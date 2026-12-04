@@ -293,3 +293,46 @@ test("browser text fallbacks isolate marker answers", () => {
   const meta = "Responda exatamente: ROUTER_WEB_META_OK";
   expect(byId("meta-web").parseBodyText(`${meta}\nROUTER_WEB_META_OK`, meta)).toBe("ROUTER_WEB_META_OK");
 });
+
+test("Grok never sends a second turn when generation expires after an acknowledged submission", async () => {
+  const adapter = new ConfigurableWebAdapter(
+    { ...byId("grok-web"), existingTabOnly: true },
+    { cdpUrl: "http://127.0.0.1:9223" },
+  );
+  let submits = 0;
+  let clock = 1_000;
+  const now = Date.now;
+  const body = { innerText: async () => "" };
+  const page = {
+    url: () => "https://grok.com/",
+    locator: () => body,
+    waitForTimeout: async () => { clock += 1_000_000; },
+  } as unknown as Page;
+  Object.assign(adapter, {
+    getPage: async () => page,
+    disconnect: async () => {},
+    assertExistingTabReady: async () => {},
+    assertSessionReady: async () => {},
+    hasBrowserVerification: async () => false,
+    findInput: async () => ({}),
+    waitForInput: async () => ({}),
+    fillPrompt: async () => ({}),
+    responseSnapshot: async () => ({ count: 0, text: "" }),
+    userTurnCount: async () => 0,
+    submitWithButton: async () => { submits++; return true; },
+    waitForPromptSubmission: async () => true,
+    isStreaming: async () => true,
+  });
+  Date.now = () => clock;
+  try {
+    await expect(adapter.run({ input: "Oi" }, {
+      taskId: "one", turnId: "one", agentId: "test", privacyClass: "normal",
+    })).rejects.toMatchObject({
+      code: "PROVIDER_POST_DISPATCH_AMBIGUITY",
+      details: { providerId: "grok-web", phase: "response_wait", responseTimeoutMs: 120_000 },
+    });
+    expect(submits).toBe(1);
+  } finally {
+    Date.now = now;
+  }
+});

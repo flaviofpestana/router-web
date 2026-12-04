@@ -175,7 +175,8 @@ export function isOpenClawInternalContextText(text: string): boolean {
 function userTextWithoutInboundMetadata(text: string): string | undefined {
   if (isOpenClawInternalContextText(text)) return;
   const cleaned = text
-    .replace(/^(?:Conversation info|Sender|Forwarded message context|Location|Structured object)(?: \(untrusted metadata\):|: ⟦openclaw:ctx⟧)[ \t]*\r?\n\x60{3}json[ \t]*\r?\n[\s\S]*?^\x60{3}[ \t]*(?:\r?\n|$)/gm, "");
+    .replace(/^(?:[^\r\n]+: ⟦openclaw:ctx⟧|(?:Conversation info|Sender|Forwarded message context|Location|Structured object) \(untrusted metadata\):)[ \t]*\r?\n\x60{3}json[ \t]*\r?\n[\s\S]*?^\x60{3}[ \t]*(?:\r?\n|$)/gm, "")
+    .replace(/^Chat history since last reply(?: \(untrusted, for context\):|: ⟦openclaw:ctx⟧)[ \t]*\r?\n(?:[^\r\n]+\r?\n)+[ \t]*\r?\n/gm, "");
   const humanText = cleaned.replace(/^Context: ⟦openclaw:ctx⟧[ \t]*(?:\r?\n|$)[\s\S]*$/m, "");
   return humanText === text ? text : humanText.trim() || undefined;
 }

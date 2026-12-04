@@ -5,9 +5,9 @@ export interface BrowserResponseSnapshot {
   streaming?: boolean;
 }
 
-export function browserResponseTimeoutMs(): number {
-  const raw = Number(process.env.ROUTER_WEB_BROWSER_RESPONSE_TIMEOUT_MS ?? "300000");
-  if (!Number.isFinite(raw)) return 300_000;
+export function browserResponseTimeoutMs(defaultMs = 300_000): number {
+  const raw = Number(process.env.ROUTER_WEB_BROWSER_RESPONSE_TIMEOUT_MS ?? defaultMs);
+  if (!Number.isFinite(raw)) return defaultMs;
   return Math.min(600_000, Math.max(30_000, Math.trunc(raw)));
 }
 
