@@ -1,12 +1,33 @@
 # Router Web
 
-Router local de modelos Web, API, Ollama e llama.cpp, com prioridade Web > API > local e integração ao OpenClaw pelo protocolo Responses.
+![Logótipo do Router Web: W estilizado com circuito e seta](assets/router-web-logo.png)
 
-**Estado: desenvolvimento / pré-lançamento.** O catálogo lista somente rotas registradas nesta instância. A presença de um modelo não comprova login, disponibilidade ou execução de ferramentas. Consulte `GET /health/providers` e a auditoria em [replica/README.md](replica/README.md).
+## Sobre
+
+O Router Web reúne provedores de IA acessados pelo Chrome dedicado, APIs
+configuradas e modelos locais via Ollama ou llama.cpp num único serviço. O
+cliente pode selecionar um modelo explicitamente ou usar `auto`, que prioriza
+rotas Web, depois API e por fim rotas locais, conforme a disponibilidade.
+
+O serviço expõe interfaces compatíveis com OpenAI e Anthropic e uma rota
+Responses para o OpenClaw. O cliente executor controla as permissões e a
+execução das ferramentas. O [painel local](http://127.0.0.1:17844/ui) e
+`GET /health/providers` mostram o estado das rotas da instância. A presença
+de um ID no catálogo indica que a rota está registrada. Confira o estado
+da sessão e a disponibilidade antes de usá-la.
 
 ## Pacotes standalone para instalação
 
-O núcleo, a bridge ChatGPT e o comando MCP são distribuídos para `windows-x64`, `linux-x64`, `darwin-arm64` e `darwin-x64`. Extraia o pacote inteiro em uma pasta e execute o instalador no sistema correspondente.
+Baixe o ZIP da [release v0.1.0](https://github.com/flaviofpestana/router-web/releases/tag/v0.1.0)
+para o seu sistema. Os quatro alvos incluem o núcleo com o comando MCP e a
+bridge ChatGPT. Confira o ZIP com o `SHA256SUMS` da release, extraia o pacote
+inteiro e execute o instalador dentro da pasta extraída.
+
+| Sistema | Alvo | Pasta padrão | Inicialização opcional |
+| --- | --- | --- | --- |
+| Windows | `windows-x64` | `%LOCALAPPDATA%\RouterWeb` | Tarefa Agendada do usuário |
+| Linux | `linux-x64` | `${XDG_DATA_HOME:-~/.local/share}/router-web` | Unidade `router-web.service` via `systemd --user` |
+| macOS | `darwin-arm64` (Apple Silicon), `darwin-x64` (Intel) | `${XDG_DATA_HOME:-~/.local/share}/router-web` | LaunchAgent `com.router-web.agent` |
 
 ```powershell
 .\install.ps1
@@ -20,9 +41,19 @@ sh install.sh
 sh install.sh --service
 ```
 
-O instalador verifica SHA-256 antes de copiar os executáveis. O Windows usa `%LOCALAPPDATA%\RouterWeb`. Linux e macOS usam `${XDG_DATA_HOME:-~/.local/share}/router-web`. A opção de serviço registra uma tarefa no Windows, uma unidade de usuário no Linux ou um LaunchAgent `com.router-web.agent` no macOS. Para iniciar manualmente, entre na pasta instalada e execute `router-web serve --local-service`. O serviço usa `127.0.0.1:17844`. A configuração inicial vem de `.env.example` e a reinstalação preserva a configuração existente.
+O instalador verifica os SHA-256 internos do pacote antes de copiar os
+executáveis. Na primeira instalação, cria `.env` a partir de `.env.example`.
+A reinstalação preserva `.env`.
 
-Gere e verifique os quatro pacotes com `bun run package:standalone` e `bun run verify:standalone`. Os arquivos ficam em `dist/release/`. A CI prepara arquivos ZIP para anexar a um GitHub Release. A publicação é uma operação separada.
+Para iniciar manualmente, entre na pasta instalada e rode
+`router-web serve --local-service`. Use `.\router-web.exe serve --local-service`
+no PowerShell ou `./router-web serve --local-service` no Linux e macOS.
+O endereço do serviço é `127.0.0.1:17844`.
+
+Para gerar os quatro pacotes a partir do código-fonte, execute
+`bun run package:standalone` e `bun run verify:standalone`. Os arquivos
+ficam em `dist/release/`. O CI empacota os ZIPs e gera o índice
+`SHA256SUMS` dos arquivos de release.
 
 ## Executar o núcleo
 
