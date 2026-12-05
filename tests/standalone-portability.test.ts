@@ -38,7 +38,14 @@ test("portable watchdog starts the in-repo standalone bridge and shares the core
 });
 
 test("dedicated Chrome starter never writes its profile path to logs", () => {
-  const starter = readFileSync(join(project, "scripts", "start-zero-token-browser.ps1"), "utf8");
+  const relativePath = "scripts/start-zero-token-browser.ps1";
+  const ignores = readFileSync(join(project, ".gitignore"), "utf8");
+  expect(ignores.split(/\r?\n/)).toContain(`/${relativePath}`);
+
+  const starterPath = join(project, relativePath);
+  if (!existsSync(starterPath)) return;
+
+  const starter = readFileSync(starterPath, "utf8");
 
   expect(starter).not.toContain("profile=$profile");
 });
