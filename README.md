@@ -102,9 +102,14 @@ solicitado, provedor final, fallback, nomes/status de ferramentas, HTTP e
 latência. Ele não registra prompt, resposta, argumentos de ferramenta, cookies,
 tokens, cabeçalhos de autorização ou perfis de navegador.
 
-O serviço também persiste esse mesmo contrato em `logs/router-web.jsonl`, com
-rotação simples por tamanho e buffer em memória dos últimos 50 eventos. O
-diretório e arquivos JSONL são ignorados pelo Git.
+O serviço persiste os eventos em `logs/router-web.jsonl` no diretório de
+trabalho. Quando a próxima linha ultrapassaria 512 KiB, o arquivo ativo passa
+a `logs/router-web.1.jsonl` e substitui a rotação anterior. O buffer em memória
+retém 50 eventos. A rotação é por tamanho e os arquivos não expiram por data.
+Conserve os dois arquivos somente durante o diagnóstico. Para limpá-los,
+pare o Router Web, apague os dois JSONL e inicie o serviço novamente. A
+reinicialização também limpa o buffer. Não publique esses arquivos nem os
+inclua em issues, commits ou ZIPs. O Git ignora `logs/` e arquivos JSONL.
 
 Quando `ROUTER_WEB_ACCESS_TOKEN` estiver configurado, envie `Authorization: Bearer <seu-token>` em todas as rotas exceto `GET /health`. Escutar fora de loopback exige esse token. Para rede externa, configure também transporte HTTPS e controle de acesso no ambiente de implantação. O corpo das requisições tem limite de 16 MiB.
 
@@ -168,4 +173,6 @@ O script executa somente `hostname`, valida argumentos antes da execução e gra
 
 ## Distribuição
 
-Os arquivos privados de sessões, bancos, capturas e lançadores específicos desta máquina foram excluídos dos candidatos a versionamento pelo `.gitignore`, preservando-os em disco. A superfície candidata e os pacotes standalone atuais passaram pelo scanner dedicado registrado em [docs/standalone-release-status.md](docs/standalone-release-status.md); repita-o após qualquer mudança. O projeto é licenciado sob MIT, copyright 2026 Flávio Ferreira Pestana; notices e proveniência de dependências e código vendorizado permanecem documentados. `private: true` permanece até resolver os bloqueadores de [replica/deploy.md](replica/deploy.md).
+O código próprio do Router Web é licenciado sob **AGPL-3.0-only**, copyright (C) 2026 Flávio Ferreira Pestana. A adoção da AGPL preserva os termos MIT das cópias já disponibilizadas sob essa licença. A bridge vendorizada conserva sua licença MIT e cada dependência mantém seus avisos. Consulte [LICENSE](LICENSE), [avisos de terceiros](docs/THIRD_PARTY_NOTICES.md) e [proveniência da release](docs/RELEASE_PROVENANCE.md).
+
+O Git ignora sessões, bancos, capturas, logs e lançadores específicos desta instalação. Consulte o [estado da release](docs/standalone-release-status.md), as [regras de contribuição](CONTRIBUTING.md) e a [política de segurança](SECURITY.md). `private: true` em `package.json` protege contra publicação acidental como pacote.

@@ -1,6 +1,19 @@
 # Livro Mestre — Router Web (atualização de 02/12/2026)
 
-## Primeiro push privado e release v0.1.0
+## Migração de licença do Router Web
+
+O titular adotou `AGPL-3.0-only` para o código próprio, copyright (C) 2026
+Flávio Ferreira Pestana. A bridge vendorizada preserva a licença MIT e os
+avisos das 107 dependências continuam nos pacotes. Os manifestos standalone
+leem a licença de `package.json`. A tag `v0.1.0` identifica a fonte
+correspondente aos quatro ZIPs AGPL no rascunho privado. O histórico anterior
+registra a licença MIT usada nos snapshots daquela época.
+
+O fluxo de PR, testes e privacidade está em [CONTRIBUTING.md](../CONTRIBUTING.md).
+O reporte responsável e as fronteiras de execução estão em [SECURITY.md](../SECURITY.md).
+A mudança de visibilidade do GitHub depende de autorização explícita.
+
+## Histórico do primeiro push privado e do rascunho v0.1.0 inicial
 
 O primeiro push enviou `3a78eabddadd7d0b77abef92ee195ce6afa158b3` à branch `main`. A visibilidade foi verificada como privada. [Repositório Router Web](https://github.com/flaviofpestana/router-web)
 

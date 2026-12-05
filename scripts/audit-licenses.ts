@@ -41,7 +41,7 @@ const vendorProvenance = join(repo, "vendor", "codex-chatgpt-web", "PROVENANCE.m
 if (!existsSync(vendorLicense) || !existsSync(vendorProvenance)) {
   throw new Error("Vendored ChatGPT bridge license/provenance is incomplete");
 }
-if (!accepted.has(rootLicense)) {
+if (rootLicense !== "AGPL-3.0-only") {
   throw new Error(`Root project license is missing or unsupported: ${rootLicense}`);
 }
 

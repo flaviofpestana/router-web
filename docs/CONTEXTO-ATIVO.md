@@ -46,4 +46,4 @@
 - Validar visualmente o popup de idade do Qwen após inatividade.
 - Catálogo OpenClaw alinhado aos 24 IDs do Router. Pendente: resposta rápida em auto e uso dos novos modelos no perfil integral do Téo; Maritaca falhou no precheck de contexto.
 - Validar `/compact` em sessão de teste. O sumarizador `router-web/gemini-web` passou em ensaio sintético.
-- [GitHub privado](https://github.com/flaviofpestana/router-web). CI aprovado; v0.1.0 em rascunho.
+- [GitHub privado](https://github.com/flaviofpestana/router-web). v0.1.0 em rascunho. Raiz AGPL-3.0-only, bridge vendorizada MIT.

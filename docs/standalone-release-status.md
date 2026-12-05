@@ -1,8 +1,17 @@
 # Router Web standalone release status (2026-11-06)
 
+## Release v0.1.0 sob AGPL-3.0-only
+
+Os manifestos dos quatro alvos obtêm a licença raiz de `package.json`.
+Cada ZIP inclui o texto AGPL, a licença MIT original da bridge vendorizada,
+os avisos de terceiros e os checksums internos. A
+[tag v0.1.0](https://github.com/flaviofpestana/router-web/tree/v0.1.0)
+identifica a fonte correspondente. A distribuição permanece em rascunho
+no GitHub privado até decisão do mantenedor.
+
 ## Verificação de 03/12/2026
 
-`typecheck` aprovado, 248/248 testes em 30 arquivos e 4/4 checksums de cada alvo da bridge standalone. Gitleaks 8.30.1 retornou zero alertas no histórico, na árvore de release e nos pacotes. Auditoria de 107 dependências sem licenças ausentes ou identificadores não suportados. A licença MIT raiz integra a release local. O CI remoto segue pendente. Ver [auditoria para GitHub](AUDITORIA-READINESS-GITHUB-2026-12-02.md).
+`typecheck` aprovado, 248/248 testes em 30 arquivos e 4/4 checksums de cada alvo da bridge standalone. Gitleaks 8.30.1 retornou zero alertas no histórico, na árvore de release e nos pacotes. Auditoria de 107 dependências sem licenças ausentes ou identificadores não suportados. Essa rodada histórica usou MIT no código próprio. Ver [auditoria para GitHub](AUDITORIA-READINESS-GITHUB-2026-12-02.md).
 
 ## Registro histórico
 

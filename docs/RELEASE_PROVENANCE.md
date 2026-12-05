@@ -2,11 +2,13 @@
 
 ## Multiplatform package
 
-The current release builds the Router Web core and ChatGPT bridge from this repository for Windows x64, Linux x64, macOS arm64, and macOS x64. Each package carries both installers, the MIT license, third-party notices, the unchanged vendored bridge license and provenance, and a SHA-256 index covering every other file in the package.
+The current release builds the Router Web core and ChatGPT bridge from this repository for Windows x64, Linux x64, macOS arm64, and macOS x64. Each package carries both installers, the root AGPL-3.0-only license, third-party notices, the unchanged vendored MIT license and provenance, and a SHA-256 index covering every other file in the package.
+
+The [`v0.1.0` source tag](https://github.com/flaviofpestana/router-web/tree/v0.1.0) identifies the corresponding source, vendored code, dependency lockfile and build scripts for the AGPL packages. Build and verify it with `bun install --frozen-lockfile`, `bun run package:standalone` and `bun run verify:standalone`. The repository and release draft are private at this stage. When distributing binaries, provide recipients equivalent access to the corresponding source. Modified versions offered for remote interaction must also offer their corresponding source to those users under AGPL section 13.
 
 The standalone build applies the existing Playwright CDP patch and makes its package and browser metadata statically discoverable. It embeds the tiktoken WASM through Bun's file loader for the bridge. These are local build adjustments to the installed dependencies and do not replace their license or the vendored bridge snapshot.
 
-## Verification on 2026-12-03
+## Historical verification on 2026-12-03
 
 Gitleaks 8.30.1 returned zero findings for the local release snapshot, history and both standalone bridge packages. The root MIT license is included. Git excludes the Bun cache and host-specific smoke scripts. Each package passed four SHA-256 checks. Remote CI remains a release step.
 
@@ -33,7 +35,7 @@ On 2026-11-05, `bun run package:standalone` built both targets with Bun 1.4.2 (3
 
 Gitleaks v8.30.1 scanned the current 183-file candidate source surface on 2026-11-06 and found 0 leaks. The current Git history contains 1 commit and also scanned with 0 findings. The regenerated Linux x64 and Windows x64 standalone package directories each contain 13 files and scanned with 0 findings; their four checksum-covered release files each passed `sha256sum -c` 4/4. Scanner image digest: `sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f`.
 
-The installed dependency graph contains 107 packages and passed the license audit with 0 undeclared and 0 unsupported identifiers. The root project is licensed under MIT, copyright 2026 Flávio Ferreira Pestana, with the canonical text in the root `LICENSE` file.
+The installed dependency graph contained 107 packages and passed the license audit with 0 undeclared and 0 unsupported identifiers. This historical build used MIT for the root project, copyright 2026 Flávio Ferreira Pestana.
 
 ## 2026-12-01 verification update
 

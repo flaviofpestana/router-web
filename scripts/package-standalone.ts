@@ -41,7 +41,7 @@ function thirdPartyLicenseTexts(): string {
 
 
 const sourceManifest = JSON.parse(readFileSync(join(repo, "package.json"), "utf8")) as {
-  version: string; dependencies: Record<string, string>;
+  version: string; license: string; dependencies: Record<string, string>;
 };
 const dist = join(repo, "dist");
 mkdirSync(dist, { recursive: true });
@@ -96,7 +96,7 @@ try {
       bun_version: Bun.version, executable, bridge, files: names,
       bundledDependencies: Object.keys(sourceManifest.dependencies).sort(),
       bundles_production_dependencies: true, requires_external_node_modules: false,
-      includes_credentials_or_browser_profile: false, root_project_license: "MIT",
+      includes_credentials_or_browser_profile: false, root_project_license: sourceManifest.license,
     }, null, 2) + "\n");
     writeFileSync(join(dir, "SHA256SUMS"), names.map(name => releaseChecksum(name, readFileSync(join(dir, name)))).join("\n") + "\n");
     verifyReleaseDirectory(dir, target);

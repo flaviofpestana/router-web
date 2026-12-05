@@ -25,8 +25,7 @@ The installed dependency graph was audited by `bun run license:audit` on 2026-11
 
 ## Root project license
 
-The Router Web root project is licensed under **MIT, Copyright 2026 Flávio
-Ferreira Pestana**. The root `LICENSE` and `package.json` declare this choice.
-It does not replace the preserved MIT notice for
-`vendor/codex-chatgpt-web` or the notices and license texts for the 107 audited
-dependencies.
+Router Web's original code is licensed under **AGPL-3.0-only, Copyright (C)
+2026 Flávio Ferreira Pestana**. See the root `LICENSE`. The vendored ChatGPT
+bridge retains its MIT license. Each of the 107 audited dependencies retains
+its own license and notices.
