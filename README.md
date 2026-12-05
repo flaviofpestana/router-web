@@ -2,6 +2,18 @@
 
 ![Logótipo do Router Web: W estilizado com circuito e seta](assets/router-web-logo.png)
 
+## Baixar o Router Web
+
+**[↓ Windows x64](https://github.com/flaviofpestana/router-web/releases/download/v0.1.0/router-web-windows-x64.zip)** · ZIP com instalador PowerShell
+
+**[↓ macOS Apple Silicon](https://github.com/flaviofpestana/router-web/releases/download/v0.1.0/router-web-darwin-arm64.zip)** · ZIP com instalador shell
+
+**[↓ macOS Intel](https://github.com/flaviofpestana/router-web/releases/download/v0.1.0/router-web-darwin-x64.zip)** · ZIP com instalador shell
+
+**[↓ Linux x64 / WSL2](https://github.com/flaviofpestana/router-web/releases/download/v0.1.0/router-web-linux-x64.zip)** · ZIP com instalador shell
+
+[SHA256SUMS](https://github.com/flaviofpestana/router-web/releases/download/v0.1.0/SHA256SUMS) · [Todas as versões](https://github.com/flaviofpestana/router-web/releases) · [Como instalar](#pacotes-standalone-para-instalação)
+
 ## Sobre
 
 O Router Web reúne provedores de IA acessados pelo Chrome dedicado, APIs
@@ -11,10 +23,23 @@ rotas Web, depois API e por fim rotas locais, conforme a disponibilidade.
 
 O serviço expõe interfaces compatíveis com OpenAI e Anthropic e uma rota
 Responses para o OpenClaw. O cliente executor controla as permissões e a
-execução das ferramentas. O [painel local](http://127.0.0.1:17844/ui) e
+execução das ferramentas. O [painel local](#painel-local) e
 `GET /health/providers` mostram o estado das rotas da instância. A presença
 de um ID no catálogo indica que a rota está registrada. Confira o estado
 da sessão e a disponibilidade antes de usá-la.
+
+<details>
+<summary>English · Español · 简体中文 · 한국어 · हिन्दी · Deutsch · Filipino</summary>
+
+- **English** — Local AI router for web providers, APIs, Ollama and llama.cpp, with OpenClaw integration.
+- **Español** — Enrutador local de IA para proveedores web, API, Ollama y llama.cpp, con integración con OpenClaw.
+- **简体中文** — 本地 AI 路由器，统一接入网页服务、API、Ollama 和 llama.cpp，并可与 OpenClaw 集成。
+- **한국어** — 웹 제공업체, API, Ollama, llama.cpp를 연결하는 로컬 AI 라우터이며 OpenClaw와 통합할 수 있습니다.
+- **हिन्दी** — वेब सेवाओं, API, Ollama और llama.cpp के लिए स्थानीय AI राउटर, जो OpenClaw से जुड़ सकता है।
+- **Deutsch** — Lokaler KI-Router für Web-Anbieter, APIs, Ollama und llama.cpp mit OpenClaw-Integration.
+- **Filipino** — Lokal na router ng AI para sa mga web provider, API, Ollama at llama.cpp, na maaaring ikonekta sa OpenClaw.
+
+</details>
 
 ## Pacotes standalone para instalação
 
@@ -54,6 +79,34 @@ Para gerar os quatro pacotes a partir do código-fonte, execute
 `bun run package:standalone` e `bun run verify:standalone`. Os arquivos
 ficam em `dist/release/`. O CI empacota os ZIPs e gera o índice
 `SHA256SUMS` dos arquivos de release.
+
+## Painel local
+
+Com o Router Web em execução, abra `http://127.0.0.1:17844/ui` no navegador
+do computador onde o serviço está rodando. `127.0.0.1` sempre aponta para
+o dispositivo que abriu o endereço. No celular ou em outro computador, ele
+aponta para esse outro dispositivo.
+
+Se o painel der erro no próprio computador, abra
+`http://127.0.0.1:17844/health`. Se também houver erro de conexão, inicie o
+Router Web com `router-web serve --local-service` e confira a mensagem de
+inicialização. Se `/health` responder HTTP 200, use o caminho completo
+`/ui` com `http://`.
+
+## O que foi testado
+
+| Plataforma ou cliente | Evidência |
+| --- | --- |
+| Windows x64 | ZIP instalado pelo PowerShell em pasta de teste, sem registrar serviço. O núcleo serviu `/health` e `/ui` com HTTP 200. A bridge passou em `--check`. |
+| Linux x64 | ZIP instalado via `sh install.sh` no WSL2 e no runner Linux do GitHub, sem registrar serviço. O núcleo respondeu e a bridge passou em `--check`. |
+| macOS Apple Silicon e Intel | Arquiteturas dos dois executáveis e template LaunchAgent conferidos. Instalação e execução nativas pendentes. |
+| OpenClaw | Cadastro dos 24 modelos validado em configuração isolada. Ensaios reais anteriores incluíram respostas e ferramentas no OpenClaw. |
+| Codex CLI | A CLI carregou o perfil gerado e concluiu uma inferência pelo Router Web. Codex Desktop requer validação separada. |
+| Claude Code | A chamada direta em `/v1/messages` retornou HTTP 200. O cliente Claude Code 2.1.337 enviou uma mensagem com papel `system` dentro de `messages`, e a v0.1.0 respondeu HTTP 400. A integração com esse cliente ainda requer ajuste. |
+| Antigravity | O servidor MCP do Router respondeu a inicialização e listagem em teste direto. Uso dentro do Antigravity e seleção como provedor de modelo seguem sem homologação. [Documentação MCP do Antigravity](https://antigravity.google/docs/mcp) |
+
+Para detalhes sobre os contratos e configurações de cliente, consulte
+[Integrações de clientes](docs/INTEGRACOES-CLIENTES.md).
 
 ## Executar o núcleo
 
