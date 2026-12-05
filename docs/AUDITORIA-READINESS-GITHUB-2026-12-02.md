@@ -1,12 +1,16 @@
 # Auditoria de readiness para GitHub — 02/12/2026
 
+## Abertura pública e publicação da v0.1.0
+
+- Com autorização do proprietário, o Router Web passou à visibilidade pública. Antes da abertura, o GitHub confirmou CI aprovado em `main` (`05ee8a2`) e no commit da release (`a5c9119`). A revisão dos 222 arquivos rastreados não encontrou arquivos sensíveis ou `.env`. O `.env.example` é o template e o campo de token está vazio. [Repositório público](https://github.com/flaviofpestana/router-web) · [CI pré-publicação](https://github.com/flaviofpestana/router-web/actions/runs/47457969413)
+- A release `v0.1.0` foi publicada com os ZIPs de Windows x64, Linux x64, macOS Apple Silicon e macOS Intel e o `SHA256SUMS`. Os cinco hashes SHA-256 conferem com os arquivos validados. [Release v0.1.0](https://github.com/flaviofpestana/router-web/releases/tag/v0.1.0)
+
 ## Licença, governança e retenção para abertura pública
 
 - O código próprio do Router Web adota `AGPL-3.0-only`, copyright (C) 2026 Flávio Ferreira Pestana. A bridge vendorizada conserva a licença MIT e as 107 dependências mantêm seus avisos. As versões previamente disponibilizadas sob MIT conservam seus termos.
 - [CONTRIBUTING.md](../CONTRIBUTING.md) define licença de contribuições, testes e privacidade. [SECURITY.md](../SECURITY.md) define o canal de divulgação responsável, as fronteiras de loopback e a execução de ferramentas pelo cliente.
 - O serviço mantém `logs/router-web.jsonl`, uma rotação `logs/router-web.1.jsonl` substituída ao ultrapassar 512 KiB e 50 eventos em memória. A política é por tamanho. Para limpeza, pare o Router Web, remova os dois JSONL e reinicie; o buffer é descartado com o processo. Retenha os arquivos somente durante o diagnóstico e mantenha-os fora do Git, dos ZIPs e de relatos públicos.
-- A abertura pública depende de autorização explícita do mantenedor. Ao distribuir os executáveis, disponibilize a fonte correspondente identificada pela tag da release.
-- A tag `v0.1.0` aponta para `a5c91197b8eef22ce076f3a659053a08c35f2c43`. Os quatro ZIPs AGPL e o índice `SHA256SUMS` foram conferidos com os cinco hashes retornados pelo GitHub. O CI aprovou 262/262 testes, 16/16 checksums por alvo e Gitleaks sem alertas. [CI da migração](https://github.com/flaviofpestana/router-web/actions/runs/47457264821) · [Releases privadas](https://github.com/flaviofpestana/router-web/releases)
+- A tag `v0.1.0` identifica a fonte correspondente ao commit `a5c91197b8eef22ce076f3a659053a08c35f2c43`. O CI aprovou 262/262 testes, 16/16 checksums por alvo e Gitleaks sem alertas. [CI da migração](https://github.com/flaviofpestana/router-web/actions/runs/47457264821) · [Fonte da release](https://github.com/flaviofpestana/router-web/tree/v0.1.0)
 
 ## Histórico do primeiro push e do rascunho MIT
 

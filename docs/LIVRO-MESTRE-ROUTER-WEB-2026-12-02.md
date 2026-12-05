@@ -1,18 +1,28 @@
 # Livro Mestre — Router Web (atualização de 02/12/2026)
 
+## Repositório público e release v0.1.0 publicada
+
+Após autorização do proprietário, o repositório passou à visibilidade pública
+e o rascunho `v0.1.0` foi publicado. O CI de `main` e o do commit da tag
+estavam aprovados. A conferência da árvore rastreada não encontrou `.env` nem
+artefatos sensíveis. [Repositório público](https://github.com/flaviofpestana/router-web)
+
+Os quatro ZIPs publicados cobrem Windows x64, Linux x64, macOS Apple Silicon e
+macOS Intel. Os cinco anexos, incluindo o índice `SHA256SUMS`, preservaram os
+hashes validados. [Release v0.1.0](https://github.com/flaviofpestana/router-web/releases/tag/v0.1.0)
+
 ## Migração de licença do Router Web
 
 O titular adotou `AGPL-3.0-only` para o código próprio, copyright (C) 2026
 Flávio Ferreira Pestana. A bridge vendorizada preserva a licença MIT e os
 avisos das 107 dependências continuam nos pacotes. Os manifestos standalone
 leem a licença de `package.json`. A tag `v0.1.0` identifica a fonte
-correspondente (`a5c91197b8eef22ce076f3a659053a08c35f2c43`) aos quatro ZIPs AGPL no
-rascunho privado. Os cinco anexos conferem por SHA-256. O histórico anterior
-registra a licença MIT usada nos snapshots daquela época. [CI da migração](https://github.com/flaviofpestana/router-web/actions/runs/47457264821) · [Releases privadas](https://github.com/flaviofpestana/router-web/releases)
+correspondente (`a5c91197b8eef22ce076f3a659053a08c35f2c43`) aos quatro ZIPs AGPL
+publicados. O histórico anterior registra a licença MIT usada nos snapshots
+daquela época. [CI da migração](https://github.com/flaviofpestana/router-web/actions/runs/47457264821)
 
 O fluxo de PR, testes e privacidade está em [CONTRIBUTING.md](../CONTRIBUTING.md).
 O reporte responsável e as fronteiras de execução estão em [SECURITY.md](../SECURITY.md).
-A mudança de visibilidade do GitHub depende de autorização explícita.
 
 ## Histórico do primeiro push privado e do rascunho v0.1.0 inicial
 
