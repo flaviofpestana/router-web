@@ -6,14 +6,15 @@
 - [CONTRIBUTING.md](../CONTRIBUTING.md) define licença de contribuições, testes e privacidade. [SECURITY.md](../SECURITY.md) define o canal de divulgação responsável, as fronteiras de loopback e a execução de ferramentas pelo cliente.
 - O serviço mantém `logs/router-web.jsonl`, uma rotação `logs/router-web.1.jsonl` substituída ao ultrapassar 512 KiB e 50 eventos em memória. A política é por tamanho. Para limpeza, pare o Router Web, remova os dois JSONL e reinicie; o buffer é descartado com o processo. Retenha os arquivos somente durante o diagnóstico e mantenha-os fora do Git, dos ZIPs e de relatos públicos.
 - A abertura pública depende de autorização explícita do mantenedor. Ao distribuir os executáveis, disponibilize a fonte correspondente identificada pela tag da release.
+- A tag `v0.1.0` aponta para `a5c91197b8eef22ce076f3a659053a08c35f2c43`. Os quatro ZIPs AGPL e o índice `SHA256SUMS` foram conferidos com os cinco hashes retornados pelo GitHub. O CI aprovou 262/262 testes, 16/16 checksums por alvo e Gitleaks sem alertas. [CI da migração](https://github.com/flaviofpestana/router-web/actions/runs/47457264821) · [Releases privadas](https://github.com/flaviofpestana/router-web/releases)
 
-## Repositório privado e release v0.1.0
+## Histórico do primeiro push e do rascunho MIT
 
 - Primeiro push para `main` com o commit `3a78eabddadd7d0b77abef92ee195ce6afa158b3`. [Repositório privado](https://github.com/flaviofpestana/router-web)
 - No primeiro CI, o Gitleaks tentou usar o pai do commit raiz, e o teste de portabilidade dependia de um lançador local ignorado. A correção passou a varrer o histórico inteiro e manteve a checagem do lançador quando ele estiver presente. [Primeira execução](https://github.com/flaviofpestana/router-web/actions/runs/47454256323)
 - CI aprovado no commit `d3857623b79a3dfd699cf0c55421e9d7e8207a9a`. Typecheck, 262/262 testes, build, auditoria de licenças, Gitleaks com zero alertas no histórico e na superfície de release, e 16/16 checksums SHA-256 por alvo. A instalação e os dois binários foram testados no runner Linux. [CI aprovado](https://github.com/flaviofpestana/router-web/actions/runs/47454650349)
-- A tag `v0.1.0` aponta para o commit aprovado. A release permanece em rascunho no repositório privado. Os quatro ZIPs de `dist/archives` correspondem ao código do primeiro push. O commit seguinte alterou somente CI e testes.
-- Os hashes SHA-256 retornados pelo GitHub coincidem com os arquivos locais nos cinco anexos, incluindo o próprio `SHA256SUMS`. [Rascunho v0.1.0](https://github.com/flaviofpestana/router-web/releases/tag/untagged-0aa6b1375523b7e7e632)
+- O rascunho inicial usou o commit aprovado desta rodada. Os quatro ZIPs correspondiam ao código do primeiro push. O commit seguinte alterou somente CI e testes.
+- Os hashes SHA-256 retornados pelo GitHub coincidiram com os cinco anexos locais da rodada inicial, incluindo o próprio `SHA256SUMS`.
 
 ## Estado histórico desta auditoria — 03/12/2026
 

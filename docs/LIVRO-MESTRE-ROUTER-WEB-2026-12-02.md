@@ -6,8 +6,9 @@ O titular adotou `AGPL-3.0-only` para o código próprio, copyright (C) 2026
 Flávio Ferreira Pestana. A bridge vendorizada preserva a licença MIT e os
 avisos das 107 dependências continuam nos pacotes. Os manifestos standalone
 leem a licença de `package.json`. A tag `v0.1.0` identifica a fonte
-correspondente aos quatro ZIPs AGPL no rascunho privado. O histórico anterior
-registra a licença MIT usada nos snapshots daquela época.
+correspondente (`a5c91197b8eef22ce076f3a659053a08c35f2c43`) aos quatro ZIPs AGPL no
+rascunho privado. Os cinco anexos conferem por SHA-256. O histórico anterior
+registra a licença MIT usada nos snapshots daquela época. [CI da migração](https://github.com/flaviofpestana/router-web/actions/runs/47457264821) · [Releases privadas](https://github.com/flaviofpestana/router-web/releases)
 
 O fluxo de PR, testes e privacidade está em [CONTRIBUTING.md](../CONTRIBUTING.md).
 O reporte responsável e as fronteiras de execução estão em [SECURITY.md](../SECURITY.md).
@@ -19,7 +20,7 @@ O primeiro push enviou `3a78eabddadd7d0b77abef92ee195ce6afa158b3` à branch `mai
 
 O commit `d3857623b79a3dfd699cf0c55421e9d7e8207a9a` corrigiu a leitura do histórico no primeiro push pelo Gitleaks e a dependência de um lançador local na suíte de testes. O CI aprovou typecheck, 262 testes, build, auditoria de licenças e 16/16 checksums em cada um dos quatro alvos. As varreduras do histórico e dos pacotes encontraram zero alertas. O runner Linux também executou o instalador e os dois binários. [Execução do CI](https://github.com/flaviofpestana/router-web/actions/runs/47454650349)
 
-A tag `v0.1.0` aponta para o commit aprovado. A release permanece em rascunho com os ZIPs de Windows x64, Linux x64, macOS Apple Silicon e macOS Intel e o índice `SHA256SUMS`. Os cinco hashes retornados pelo GitHub conferem com os arquivos locais. [Rascunho v0.1.0](https://github.com/flaviofpestana/router-web/releases/tag/untagged-0aa6b1375523b7e7e632)
+O rascunho inicial correspondia ao commit aprovado dessa rodada. Os ZIPs para Windows x64, Linux x64, macOS Apple Silicon e macOS Intel e o índice `SHA256SUMS` conferiram com os cinco hashes retornados pelo GitHub naquela verificação.
 
 Este registro complementa o livro mestre de 01/12/2026. Ele não contém credenciais, cookies, tokens, conteúdo de conversas, URLs de abas nem caminhos de perfis de navegador.
 
