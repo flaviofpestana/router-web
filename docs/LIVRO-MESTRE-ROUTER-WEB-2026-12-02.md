@@ -685,3 +685,11 @@ Horários de conclusão em America/Sao_Paulo. Latência medida pelo Router Web.
 | 14:01:40 | Acompanhamento na mesma sessão, sem novo `exec` | 200 | 44.598 ms | `4ecd69b7-8191-4deb-9c65-6a408d9547d7` |
 | 14:07:49 | PC-CASA (Windows), emissão de `exec` | 200 | 16.692 ms | `16619419-9ced-426e-b2e8-bf687651f8da` |
 | 14:08:30 | PC-CASA (Windows), retorno de `exec` | 200 | 16.078 ms | `6e312d57-0f23-47c2-801a-d3e4f25c0cd4` |
+
+## Núcleo e bridge em quatro alvos
+
+O pipeline compila ambos os executáveis para Windows x64, Linux x64, macOS Apple Silicon e macOS Intel. Cada pacote inclui instaladores portáveis e tem 16 entradas verificadas por SHA-256, incluindo os dois executáveis e o manifesto. O pipeline de CI está configurado para validar os pacotes, testar a instalação Linux e gerar ZIPs para um GitHub Release. [Executáveis standalone do Bun](https://bun.com/docs/compiler)
+
+O smoke test de binários isolados encontrou dependências de runtime que o bundler não incluía automaticamente. O empacotamento passou a embutir os metadados usados pelo Playwright e o WASM do tokenizer da bridge. O núcleo foi iniciado em Windows e WSL2 em porta de teste. A bridge iniciou no modo de conferência em ambos, e os instaladores preservaram `.env` numa reinstalação isolada. A CLI validou e atualizou um arquivo de teste do OpenClaw com 24 IDs, e o Codex instalado aceitou a verificação em dry run.
+
+Os quatro executáveis macOS foram conferidos quanto à arquitetura Mach-O. O LaunchAgent foi validado como plist e os templates têm cobertura automatizada. A execução em Mac real, o carregamento de serviços nos três sistemas e a assinatura/notarização de distribuição no macOS permanecem pendentes. A configuração de cliente e a publicação em catálogos são etapas separadas. A revisão delegada ao Téo atingiu o prazo e a implementação seguiu com verificação direta.

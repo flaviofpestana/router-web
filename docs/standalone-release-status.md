@@ -209,3 +209,11 @@ e 3 falhas de compactação Zero Risk relacionadas ao teste de posse do launcher
 - Resultado consolidado: **11 de 13 homologados**. O Router passou no
   typecheck e em 206 testes, e os dois pacotes passaram em 4/4 checksums.
   A worktree ativa passou no typecheck e nos 139 testes do contrato do browser.
+
+## Núcleo e bridge em quatro alvos
+
+O pipeline compila ambos os executáveis para Windows x64, Linux x64, macOS Apple Silicon e macOS Intel. Cada pacote inclui instaladores portáveis e tem 16 entradas verificadas por SHA-256, incluindo os dois executáveis e o manifesto. O pipeline de CI está configurado para validar os pacotes, testar a instalação Linux e gerar ZIPs para um GitHub Release. [Executáveis standalone do Bun](https://bun.com/docs/compiler)
+
+O smoke test de binários isolados encontrou dependências de runtime que o bundler não incluía automaticamente. O empacotamento passou a embutir os metadados usados pelo Playwright e o WASM do tokenizer da bridge. O núcleo foi iniciado em Windows e WSL2 em porta de teste. A bridge iniciou no modo de conferência em ambos, e os instaladores preservaram `.env` numa reinstalação isolada. A CLI validou e atualizou um arquivo de teste do OpenClaw com 24 IDs, e o Codex instalado aceitou a verificação em dry run.
+
+Os quatro executáveis macOS foram conferidos quanto à arquitetura Mach-O. O LaunchAgent foi validado como plist e os templates têm cobertura automatizada. A execução em Mac real, o carregamento de serviços nos três sistemas e a assinatura/notarização de distribuição no macOS permanecem pendentes. A configuração de cliente e a publicação em catálogos são etapas separadas. A revisão delegada ao Téo atingiu o prazo e a implementação seguiu com verificação direta.

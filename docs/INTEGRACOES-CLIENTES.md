@@ -15,7 +15,7 @@
 
 | Cliente | Protocolo esperado | Lacuna atual | Próximo ensaio seguro |
 | --- | --- | --- | --- |
-| Codex CLI/Desktop | Endpoint configurável pelo próprio produto | Não há comprovação no Router de suporte oficial a um `base_url` arbitrário em todas as versões. | Confirmar na documentação da versão instalada antes de criar adaptador ou alterar configuração. |
+| Codex CLI | Perfil nomeado com base URL local | Suporte da CLI instalada verificado pelo instalador antes de gravar. | Ativar com codex --profile router-web. A seleção no Desktop requer validação própria. |
 | Claude Code | Anthropic Messages (`/v1/messages`) | Contrato base implementado. | Homologar contra a versão instalada do Claude Code, incluindo autenticação e fluxos de ferramenta. |
 | Qwen Code | API OpenAI-compatible ou configuração própria da versão | Não homologado nesta instalação. | Confirmar suporte de `base_url`/variáveis da release em uso e testar contra `/v1/chat/completions` em sandbox local. |
 | Ollama clients | Ollama `/api/chat`, `/api/generate`, `/api/tags` | Router não emula o esquema Ollama. | Criar tradutor dedicado somente após testes de compatibilidade e política clara para ferramentas. |
@@ -438,3 +438,20 @@ Horários de conclusão em America/Sao_Paulo. Latência medida pelo Router Web.
 | 14:01:40 | Acompanhamento na mesma sessão, sem novo `exec` | 200 | 44.598 ms | `4ecd69b7-8191-4deb-9c65-6a408d9547d7` |
 | 14:07:49 | PC-CASA (Windows), emissão de `exec` | 200 | 16.692 ms | `16619419-9ced-426e-b2e8-bf687651f8da` |
 | 14:08:30 | PC-CASA (Windows), retorno de `exec` | 200 | 16.078 ms | `6e312d57-0f23-47c2-801a-d3e4f25c0cd4` |
+
+## Instalação de clientes e MCP
+
+Use o executável instalado ou `bun run cli` a partir do código-fonte. Execute com `--dry-run` para conferir suporte sem gravar a configuração do cliente.
+
+| Comando | Efeito e uso |
+| --- | --- |
+| `router-web install openclaw` | Atualiza o provider `router-web` com os 24 IDs e base `http://127.0.0.1:17844/openclaw/v1`. Valida o arquivo candidato e mantém opções existentes do agente, inclusive a compactação. Execute onde roda o OpenClaw. Use `OPENCLAW_CONFIG_PATH` quando a instalação utiliza um arquivo alternativo. |
+| `router-web install claude-code` | Gera `claude-code.settings.json` com `ANTHROPIC_BASE_URL` em loopback e modelo `auto`. Carregue o arquivo com `claude --settings <arquivo>`. O perfil não persiste chaves. |
+| `router-web install codex` | Verifica se a CLI entende o tipo de `base_url` e aceita perfil nomeado. Gera `router-web.config.toml` no diretório de configuração do Codex. Ative com `codex --profile router-web`. |
+| `router-web install mcp` | Gera `mcp.json` com o comando local e o argumento `mcp`. Importe a entrada `router-web` no cliente de sua escolha. Para clientes com configuração própria, use o mesmo executável em transporte stdio. |
+
+O instalador de clientes cria backup datado quando substitui um arquivo existente. Nas rotas que exigem autenticação, configure as credenciais no ambiente do cliente. A presença dos 24 IDs comprova o cadastro. Confira a disponibilidade em `/health/providers`.
+
+O MCP expõe `router_health`, `router_models` e `router_route_info`. As ferramentas são de leitura e usam destino fixo em loopback, sem expor logs ou payloads. O `server.json` descreve o transporte local. Um cadastro público no MCP Registry exige namespace autenticado e um pacote distribuído por um formato aceito. [Requisitos oficiais do MCP Registry](https://github.com/modelcontextprotocol/registry/blob/main/docs/reference/server-json/official-registry-requirements.md)
+
+O perfil do Claude Code usa um arquivo separado e pode ser aplicado por sessão. [Configurações do Claude Code](https://code.claude.com/docs/en/settings)

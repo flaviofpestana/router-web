@@ -1,0 +1,1 @@
+{"name":"router-web","title":"Router Web","description":"Read-only local Router Web health, catalog and route metadata over stdio.","version":"0.1.0","transport":{"type":"stdio","command":"router-web","args":["mcp"]}}

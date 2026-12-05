@@ -3,7 +3,7 @@
 ## Estado do sistema
 
 - Serviço local em `127.0.0.1:17844`, `/health` HTTP 200. Catálogo com 24 IDs, incluindo `auto`.
-- Auditoria de 04/12/2026: typecheck OK, 258/258 testes; bridge standalone Windows/Linux com 4/4 checksums por alvo.
+- Auditoria de 04/12/2026: typecheck OK, 262/262 testes. Núcleo e bridge para Windows/Linux x64 e macOS arm64/x64, 16/16 checksums por alvo. Execução nativa no Mac pendente.
 - Estados abaixo representam a última evidência documentada. A disponibilidade Web depende da sessão do Chrome dedicado.
 - Bateria de 04/12/2026: 22 IDs passaram no schema e nos dois planos de nó, 17 passaram nos seis turnos. Os recibos físicos dos dois nós e a matriz por ID estão em `docs/VALIDACAO-AO-VIVO.md`.
 

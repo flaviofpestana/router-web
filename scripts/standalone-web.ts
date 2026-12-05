@@ -1,11 +1,18 @@
 // Router Web's own runtime home. Prefer the dedicated Téo Chrome when a CDP
 // endpoint is configured; otherwise fall back to the managed-browser mode.
-import { existsSync, mkdirSync } from "node:fs";
-import { isAbsolute, join, resolve } from "node:path";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { basename, isAbsolute, join, resolve } from "node:path";
 import { homedir } from "node:os";
 import { defaultChromeExecutable, defaultConfig, loadConfig, saveConfig } from "../vendor/codex-chatgpt-web/src/config";
 import { loginToChatGpt } from "../vendor/codex-chatgpt-web/src/browser-login";
 import { startServer } from "../vendor/codex-chatgpt-web/src/server";
+
+import { parseEnv } from "node:util";
+
+const dotfile = join(process.cwd(), ".env");
+if (existsSync(dotfile)) {
+  for (const [key, value] of Object.entries(parseEnv(readFileSync(dotfile, "utf8")))) process.env[key] ??= value;
+}
 
 function env(primary: string, legacy: string): string | undefined {
   return process.env[primary]?.trim() || process.env[legacy]?.trim() || undefined;
@@ -54,7 +61,8 @@ if (checkOnly && !existsSync(configPath)) {
 if (!existsSync(configPath)) {
   const config = defaultConfig("browser-only");
   config.port = bridgePort;
-  config.runtimeCommand = [process.execPath, import.meta.path];
+  config.runtimeCommand = /^bun(?:\.exe)?$/i.test(basename(process.execPath))
+    ? [process.execPath, import.meta.path] : [process.execPath];
   if (browserCdpUrl) {
     config.browserHost = "attached-chrome";
     config.browserCdpUrl = browserCdpUrl;

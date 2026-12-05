@@ -8,5 +8,5 @@
     "skipLibCheck": true,
     "types": ["bun-types"]
   },
-  "include": ["src/**/*.ts", "scripts/sync-context.ts"]
+  "include": ["src/**/*.ts", "scripts/sync-context.ts", "scripts/package-standalone.ts", "scripts/verify-release.ts"]
 }

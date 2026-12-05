@@ -13,6 +13,8 @@
     "build": "bun build src/service/server.ts --target bun --packages external --outdir dist",
     "build:bridge": "bun build scripts/standalone-web.ts --target bun --packages external --outfile dist/standalone-web.js",
     "package:standalone": "bun run scripts/package-standalone.ts",
+    "verify:standalone": "bun run scripts/verify-release.ts",
+    "cli": "bun run src/cli/main.ts",
     "license:audit": "bun run scripts/audit-licenses.ts",
     "bridge:check": "bun run scripts/standalone-web.ts --check",
     "start": "bun run src/service/server.ts",

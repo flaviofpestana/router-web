@@ -1,5 +1,11 @@
 # Release provenance and privacy boundary
 
+## Multiplatform package
+
+The current release builds the Router Web core and ChatGPT bridge from this repository for Windows x64, Linux x64, macOS arm64, and macOS x64. Each package carries both installers, the MIT license, third-party notices, the unchanged vendored bridge license and provenance, and a SHA-256 index covering every other file in the package.
+
+The standalone build applies the existing Playwright CDP patch and makes its package and browser metadata statically discoverable. It embeds the tiktoken WASM through Bun's file loader for the bridge. These are local build adjustments to the installed dependencies and do not replace their license or the vendored bridge snapshot.
+
 ## Verification on 2026-12-03
 
 Gitleaks 8.30.1 returned zero findings for the local release snapshot, history and both standalone bridge packages. The root MIT license is included. Git excludes the Bun cache and host-specific smoke scripts. Each package passed four SHA-256 checks. Remote CI remains a release step.

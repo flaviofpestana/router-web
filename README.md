@@ -4,6 +4,26 @@ Router local de modelos Web, API, Ollama e llama.cpp, com prioridade Web > API >
 
 **Estado: desenvolvimento / pré-lançamento.** O catálogo lista somente rotas registradas nesta instância. A presença de um modelo não comprova login, disponibilidade ou execução de ferramentas. Consulte `GET /health/providers` e a auditoria em [replica/README.md](replica/README.md).
 
+## Pacotes standalone para instalação
+
+O núcleo, a bridge ChatGPT e o comando MCP são distribuídos para `windows-x64`, `linux-x64`, `darwin-arm64` e `darwin-x64`. Extraia o pacote inteiro em uma pasta e execute o instalador no sistema correspondente.
+
+```powershell
+.\install.ps1
+# Inicialização automática opcional para o usuário
+.\install.ps1 -Service
+```
+
+```sh
+sh install.sh
+# Inicialização automática opcional para o usuário
+sh install.sh --service
+```
+
+O instalador verifica SHA-256 antes de copiar os executáveis. O Windows usa `%LOCALAPPDATA%\RouterWeb`. Linux e macOS usam `${XDG_DATA_HOME:-~/.local/share}/router-web`. A opção de serviço registra uma tarefa no Windows, uma unidade de usuário no Linux ou um LaunchAgent `com.router-web.agent` no macOS. Para iniciar manualmente, entre na pasta instalada e execute `router-web serve --local-service`. O serviço usa `127.0.0.1:17844`. A configuração inicial vem de `.env.example` e a reinstalação preserva a configuração existente.
+
+Gere e verifique os quatro pacotes com `bun run package:standalone` e `bun run verify:standalone`. Os arquivos ficam em `dist/release/`. A CI prepara arquivos ZIP para anexar a um GitHub Release. A publicação é uma operação separada.
+
 ## Executar o núcleo
 
 Use Bun 1.4.2, Chrome dedicado com CDP para os provedores Web e um cliente executor como OpenClaw para chamadas de ferramentas. Para inferência local, configure um modelo no Ollama ou no servidor llama.cpp. O ChatGPT exige a ponte standalone incluída neste repositório ou outra ponte compatível configurada separadamente.
@@ -25,12 +45,12 @@ oficiais do Router Web.
 
 ## Quickstart para instalações novas
 
-1. **Pré-requisitos:** Windows ou Linux, Chrome dedicado para o Router Web,
+1. **Pré-requisitos:** Windows, Linux ou macOS, Chrome dedicado para o Router Web,
    Bun 1.4.2 para execução pelo código-fonte ou o pacote standalone gerado.
    Mantenha o navegador dedicado separado de perfis pessoais.
 2. **Inicie o Router:** no clone do projeto, rode `bun install
    --frozen-lockfile` e `bun start`; para uma distribuição empacotada, use o
-   launcher standalone do alvo correto. A porta padrão é exclusivamente
+   executável Router Web do alvo correto. A porta padrão é exclusivamente
    `127.0.0.1:17844`.
 3. **Chrome dedicado:** inicie-o com depuração remota local e autentique as
    contas desejadas uma primeira vez. O Router reaproveita somente abas
