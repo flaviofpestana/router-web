@@ -1,6 +1,14 @@
 # Auditoria de readiness para GitHub — 02/12/2026
 
-## Estado desta auditoria — 03/12/2026
+## Repositório privado e release v0.1.0
+
+- Primeiro push para `main` com o commit `3a78eabddadd7d0b77abef92ee195ce6afa158b3`. [Repositório privado](https://github.com/flaviofpestana/router-web)
+- No primeiro CI, o Gitleaks tentou usar o pai do commit raiz, e o teste de portabilidade dependia de um lançador local ignorado. A correção passou a varrer o histórico inteiro e manteve a checagem do lançador quando ele estiver presente. [Primeira execução](https://github.com/flaviofpestana/router-web/actions/runs/47454256323)
+- CI aprovado no commit `d3857623b79a3dfd699cf0c55421e9d7e8207a9a`. Typecheck, 262/262 testes, build, auditoria de licenças, Gitleaks com zero alertas no histórico e na superfície de release, e 16/16 checksums SHA-256 por alvo. A instalação e os dois binários foram testados no runner Linux. [CI aprovado](https://github.com/flaviofpestana/router-web/actions/runs/47454650349)
+- A tag `v0.1.0` aponta para o commit aprovado. A release permanece em rascunho no repositório privado. Os quatro ZIPs de `dist/archives` correspondem ao código do primeiro push. O commit seguinte alterou somente CI e testes.
+- Os hashes SHA-256 retornados pelo GitHub coincidem com os arquivos locais nos cinco anexos, incluindo o próprio `SHA256SUMS`. [Rascunho v0.1.0](https://github.com/flaviofpestana/router-web/releases/tag/untagged-0aa6b1375523b7e7e632)
+
+## Estado histórico desta auditoria — 03/12/2026
 
 Auditoria de 03/12/2026: 24 IDs no catálogo, incluindo Copilot e Mistral, e 17 entradas no diagnóstico (16 Web e llama.cpp). Typecheck aprovado, 248/248 testes e 4/4 checksums por alvo. A bateria registrou 11/11 execuções Windows no PC-CASA, com validação separada de dois turnos entre PC-CASA e PC-ATENDIMENTO. Amazônia IA, Maritaca, Poe, Copilot e Mistral passaram em inferência curta. O OpenClaw mantém `safeguard` com `router-web/gemini-web`; há evidência de resumo sintético, e um `/compact` real segue pendente.
 
@@ -10,7 +18,7 @@ Auditoria de 03/12/2026: 24 IDs no catálogo, incluindo Copilot e Mistral, e 17 
 - Auditoria de licenças com 107 dependências, zero licenças ausentes e zero identificadores não suportados. Dois pacotes da bridge preservam notices e licenças.
 - O CI está configurado e ainda precisa executar no GitHub. Se o destino pertencer a uma organização, o job atual precisa da licença da action. Consulte o [upstream do Gitleaks Action](https://github.com/gitleaks/gitleaks-action#environment-variables).
 
-## Próximas ações
+## Ações registradas na auditoria de 03/12/2026
 
 1. Definir o destino GitHub privado e autorizar o primeiro push. Confirmar Gitleaks, build e checksums no CI remoto.
 2. Validar visualmente o popup de idade do Qwen após inatividade. Validar um `/compact` real em uma sessão de teste quando houver janela autorizada para inferência.

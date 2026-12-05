@@ -1,5 +1,13 @@
 # Livro Mestre — Router Web (atualização de 02/12/2026)
 
+## Primeiro push privado e release v0.1.0
+
+O primeiro push enviou `3a78eabddadd7d0b77abef92ee195ce6afa158b3` à branch `main`. A visibilidade foi verificada como privada. [Repositório Router Web](https://github.com/flaviofpestana/router-web)
+
+O commit `d3857623b79a3dfd699cf0c55421e9d7e8207a9a` corrigiu a leitura do histórico no primeiro push pelo Gitleaks e a dependência de um lançador local na suíte de testes. O CI aprovou typecheck, 262 testes, build, auditoria de licenças e 16/16 checksums em cada um dos quatro alvos. As varreduras do histórico e dos pacotes encontraram zero alertas. O runner Linux também executou o instalador e os dois binários. [Execução do CI](https://github.com/flaviofpestana/router-web/actions/runs/47454650349)
+
+A tag `v0.1.0` aponta para o commit aprovado. A release permanece em rascunho com os ZIPs de Windows x64, Linux x64, macOS Apple Silicon e macOS Intel e o índice `SHA256SUMS`. Os cinco hashes retornados pelo GitHub conferem com os arquivos locais. [Rascunho v0.1.0](https://github.com/flaviofpestana/router-web/releases/tag/untagged-0aa6b1375523b7e7e632)
+
 Este registro complementa o livro mestre de 01/12/2026. Ele não contém credenciais, cookies, tokens, conteúdo de conversas, URLs de abas nem caminhos de perfis de navegador.
 
 ## Alteração: validação segura do Chrome dedicado
