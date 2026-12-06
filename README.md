@@ -16,13 +16,13 @@
 
 ## Sobre
 
-O Router Web reúne provedores de IA acessados pelo Chrome dedicado, APIs
-configuradas e modelos locais via Ollama ou llama.cpp num único serviço. O
-cliente pode selecionar um modelo explicitamente ou usar `auto`, que prioriza
-rotas Web, depois API e por fim rotas locais, conforme a disponibilidade.
+O Router Web roteia modelos de IA da Web pelo navegador, **sem exigir chave
+de API do provedor**. Ele usa sessões abertas nos sites dos provedores em
+um Chrome dedicado. Escolha um modelo ou use `auto` para priorizar as rotas
+Web disponíveis.
 
-O serviço expõe interfaces compatíveis com OpenAI e Anthropic e uma rota
-Responses para o OpenClaw. O cliente executor controla as permissões e a
+O serviço disponibiliza endpoints locais compatíveis com OpenAI e Anthropic
+e uma rota Responses para o OpenClaw. O cliente executor controla as permissões e a
 execução das ferramentas. O [painel local](#painel-local) e
 `GET /health/providers` mostram o estado das rotas da instância. A presença
 de um ID no catálogo indica que a rota está registrada. Confira o estado
@@ -31,13 +31,13 @@ da sessão e a disponibilidade antes de usá-la.
 <details>
 <summary>English · Español · 简体中文 · 한국어 · हिन्दी · Deutsch · Filipino</summary>
 
-- **English** — Local AI router for web providers, APIs, Ollama and llama.cpp, with OpenClaw integration.
-- **Español** — Enrutador local de IA para proveedores web, API, Ollama y llama.cpp, con integración con OpenClaw.
-- **简体中文** — 本地 AI 路由器，统一接入网页服务、API、Ollama 和 llama.cpp，并可与 OpenClaw 集成。
-- **한국어** — 웹 제공업체, API, Ollama, llama.cpp를 연결하는 로컬 AI 라우터이며 OpenClaw와 통합할 수 있습니다.
-- **हिन्दी** — वेब सेवाओं, API, Ollama और llama.cpp के लिए स्थानीय AI राउटर, जो OpenClaw से जुड़ सकता है।
-- **Deutsch** — Lokaler KI-Router für Web-Anbieter, APIs, Ollama und llama.cpp mit OpenClaw-Integration.
-- **Filipino** — Lokal na router ng AI para sa mga web provider, API, Ollama at llama.cpp, na maaaring ikonekta sa OpenClaw.
+- **English** — Route web AI models through the browser without a provider API key.
+- **Español** — Enrutador de modelos de IA web a través del navegador, sin clave API del proveedor.
+- **简体中文** — 通过浏览器路由网页 AI 模型，无需提供商的 API 密钥。
+- **한국어** — 브라우저로 웹 AI 모델을 연결하는 라우터입니다. 제공업체의 API 키가 필요 없습니다.
+- **हिन्दी** — ब्राउज़र के ज़रिए वेब AI मॉडल चलाने वाला राउटर, जिसके लिए प्रदाता की API कुंजी ज़रूरी नहीं है।
+- **Deutsch** — Router für Web-KI-Modelle im Browser, ohne API-Schlüssel des Anbieters.
+- **Filipino** — Router para sa mga web AI model na ginagamit sa browser nang walang API key mula sa provider.
 
 </details>
 
